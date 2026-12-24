@@ -115,11 +115,12 @@
     .nav-links a {
       color: var(--fg-muted);
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 500;
-      padding: 0.45rem 0.9rem;
+      padding: 0.45rem 0.65rem;
       border-radius: 8px;
       transition: color 0.2s, background 0.2s;
+      white-space: nowrap;
     }
 
     .nav-links a:hover {
@@ -496,8 +497,8 @@
       line-height: 1.55;
     }
 
-    /* Mobile */
-    @media (max-width: 720px) {
+    /* The extra Holder Vote link needs the menu a little sooner than the old 720px break. */
+    @media (max-width: 1080px) {
       .nav-links {
         display: none;
         position: absolute;
@@ -518,7 +519,10 @@
       .nav-toggle {
         display: block;
       }
+    }
 
+    /* Mobile */
+    @media (max-width: 720px) {
       section {
         padding: 5.5rem 1.15rem 3.5rem;
       }
@@ -548,6 +552,7 @@
       <li><a href="#about">About</a></li>
       <li><a href="game/">Games</a></li>
       <li><a href="#nft">NFT</a></li>
+      <li><a href="vote/">Holder Vote</a></li>
       <li><a href="#richlist">Token Info</a></li>
       <li><a href="#stream">Stream</a></li>
       <li><a href="#buy">Path</a></li>
