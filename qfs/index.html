@@ -464,7 +464,6 @@
   <main>
     <div class="container">
       <h2><span class="mono">//</span> QFS Companion</h2>
-      <p class="status-pill">Publishing soon</p>
       <div class="nft-highlight">
         <img src="../qfs-companion.jpg" alt="XRH × QFS Companion artwork" class="qfs-hero-img" />
         <p class="tagline">Educational desk</p>
@@ -473,17 +472,13 @@
           Educational desk for RPR, ASC, ARK, PLR, Snowball, and ViVA holders. Read-only. Not financial advice. Never asks for a seed.
         </p>
         <p>
-          This page is the public home for the companion while the app is being prepared.
-          When it is published, the button below will open the live desk.
+          Open the live companion to explore the educational desk.
+          This page stays here so the independence notice remains easy to find.
         </p>
 
-        <!--
-          COMPANION_APP_URL
-          One-line swap after Publish: set the live companion URL in the constant below.
-          Leave it empty until the app is published. Do not invent or guess a URL.
-        -->
+        <!-- COMPANION_APP_URL: https://maple-opal-turbo-green.grok.me -->
         <div class="btn-row" style="margin-top: 1.5rem;">
-          <button type="button" class="btn btn-primary" id="companionOpenBtn" disabled aria-disabled="true">Publishing soon</button>
+          <a href="https://maple-opal-turbo-green.grok.me" class="btn btn-primary" id="companionOpenBtn" target="_blank" rel="noopener noreferrer">Open the companion</a>
           <a href="../" class="btn">Back to XRH</a>
         </div>
       </div>
@@ -537,9 +532,8 @@
   </footer>
 
   <script>
-    // One-line swap after Publish: set this to the live companion URL.
-    // Leave empty until the companion app is published. Do not invent a URL.
-    const COMPANION_APP_URL = "";
+    // Live companion URL. Change this one line if the published address changes.
+    const COMPANION_APP_URL = "https://maple-opal-turbo-green.grok.me";
 
     const toggle = document.getElementById('navToggle');
     const links = document.getElementById('navLinks');
@@ -552,19 +546,8 @@
       const btn = document.getElementById('companionOpenBtn');
       if (!btn) return;
       const url = (COMPANION_APP_URL || '').trim();
-      if (!url) {
-        btn.disabled = true;
-        btn.setAttribute('aria-disabled', 'true');
-        btn.textContent = 'Publishing soon';
-        return;
-      }
-      const link = document.createElement('a');
-      link.href = url;
-      link.className = 'btn btn-primary';
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'Open the companion';
-      btn.replaceWith(link);
+      if (!url) return;
+      btn.href = url;
     })();
 
     const canvas = document.getElementById('matrix-bg');
