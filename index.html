@@ -115,9 +115,9 @@
     .nav-links a {
       color: var(--fg-muted);
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 500;
-      padding: 0.45rem 0.9rem;
+      padding: 0.45rem 0.72rem;
       border-radius: 8px;
       transition: color 0.2s, background 0.2s;
     }
@@ -366,6 +366,25 @@
       margin-right: auto;
     }
 
+    .qfs-card-img {
+      width: min(560px, 100%);
+      height: auto;
+      display: block;
+      margin: 0 auto 1.35rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #0a0a0a;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .qfs-note {
+      max-width: 540px;
+      margin: 0.85rem auto 0;
+      font-size: 0.82rem;
+      color: #777;
+      line-height: 1.55;
+    }
+
     /* Info boxes */
     .info-grid {
       display: grid;
@@ -497,7 +516,7 @@
     }
 
     /* Mobile */
-    @media (max-width: 720px) {
+    @media (max-width: 860px) {
       .nav-links {
         display: none;
         position: absolute;
@@ -547,6 +566,7 @@
       <li><a href="#home">Home</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="game/">Games</a></li>
+      <li><a href="qfs/">QFS</a></li>
       <li><a href="#nft">NFT</a></li>
       <li><a href="#richlist">Token Info</a></li>
       <li><a href="#stream">Stream</a></li>
@@ -643,6 +663,27 @@
         </p>
         <div class="btn-row" style="margin-top: 1.5rem;">
           <a href="game/" class="btn btn-primary">Play NFT Match</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QFS -->
+  <section id="qfs">
+    <div class="container">
+      <h2><span class="mono">//</span> QFS Companion</h2>
+      <p class="lead">Independent educational desk. Publishing soon.</p>
+      <div class="nft-highlight">
+        <img src="qfs-companion.jpg" alt="XRH × QFS Companion artwork" class="qfs-card-img" />
+        <h3>XRH × QFS Companion</h3>
+        <p>
+          Educational desk for RPR, ASC, ARK, PLR, Snowball, and ViVA holders. Read-only. Not financial advice. Never asks for a seed.
+        </p>
+        <p class="qfs-note">
+          Independent educational resource. Not affiliated with, endorsed by, or created in collaboration with QFS or any referenced token project.
+        </p>
+        <div class="btn-row" style="margin-top: 1.5rem;">
+          <a href="qfs/" class="btn btn-primary">Open the companion</a>
         </div>
       </div>
     </div>

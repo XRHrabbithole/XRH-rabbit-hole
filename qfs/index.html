@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XRH × QFS Companion | Educational desk</title>
+  <meta name="description" content="Independent educational companion for RPR, ASC, ARK, PLR, Snowball, and ViVA holders. Read-only. Not financial advice. Never asks for a seed." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://xrhrabbithole.com/qfs/" />
+  <meta property="og:title" content="XRH × QFS Companion | Educational desk" />
+  <meta property="og:description" content="Independent educational companion for RPR, ASC, ARK, PLR, Snowball, and ViVA holders. Read-only. Not financial advice. Never asks for a seed." />
+  <meta property="og:image" content="https://xrhrabbithole.com/qfs-companion.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="XRH × QFS Companion | Educational desk" />
+  <meta name="twitter:description" content="Independent educational companion for RPR, ASC, ARK, PLR, Snowball, and ViVA holders. Read-only. Not financial advice. Never asks for a seed." />
+  <meta name="twitter:image" content="https://xrhrabbithole.com/qfs-companion.jpg" />
+  <link rel="icon" href="https://xrhrabbithole.github.io/XRH-rabbit-hole/xrh-icon-256.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-elevated: #0c0c0c;
+      --fg: #f5f5f5;
+      --fg-muted: #a0a0a0;
+      --matrix: #00ff41;
+      --matrix-soft: rgba(0, 255, 65, 0.12);
+      --matrix-glow: rgba(0, 255, 65, 0.35);
+      --card: rgba(18, 18, 18, 0.75);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(0, 255, 65, 0.35);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #matrix-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.18;
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.75rem;
+      background: rgba(5, 5, 5, 0.8);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--fg);
+      font-weight: 600;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--matrix);
+      box-shadow: 0 0 12px var(--matrix-glow);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.25rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--fg-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 0.45rem 0.72rem;
+      border-radius: 8px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a[aria-current="page"] {
+      color: var(--matrix);
+      background: var(--matrix-soft);
+    }
+
+    .nav-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      padding: 0.4rem 0.7rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    main {
+      padding: 7rem 1.5rem 5rem;
+    }
+
+    .container {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 5.5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      margin-bottom: 0.5rem;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+      font-weight: 600;
+      color: var(--fg);
+      margin-bottom: 1.25rem;
+      text-align: center;
+      letter-spacing: -0.03em;
+    }
+
+    h2 .mono {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--matrix);
+      font-weight: 500;
+      font-size: 0.85em;
+      margin-right: 0.35rem;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      color: var(--fg);
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin-bottom: 1rem;
+      font-size: 1.05rem;
+      color: var(--fg-muted);
+    }
+
+    .lead {
+      font-size: 1.15rem;
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 2.25rem;
+      color: var(--fg-muted);
+      line-height: 1.7;
+    }
+
+    .tagline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--matrix);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin: 0.75rem 0 0.4rem;
+      text-align: center;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-top: 1.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1.4rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--fg);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--matrix);
+      color: var(--matrix);
+      background: var(--matrix-soft);
+      box-shadow: 0 0 20px var(--matrix-glow);
+    }
+
+    .btn-primary {
+      background: var(--matrix);
+      color: #000;
+      border-color: var(--matrix);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #00e03a;
+      color: #000;
+      border-color: #00e03a;
+      box-shadow: 0 0 24px var(--matrix-glow);
+    }
+
+    .btn:disabled,
+    .btn[aria-disabled="true"] {
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    .btn-primary:disabled,
+    .btn-primary[aria-disabled="true"] {
+      background: #1a3d24;
+      color: #9dcea8;
+      border-color: #1a3d24;
+    }
+
+    .nft-highlight {
+      background: linear-gradient(145deg, rgba(0, 255, 65, 0.06) 0%, rgba(18, 18, 18, 0.9) 100%);
+      border: 1px solid rgba(0, 255, 65, 0.2);
+      padding: 2.25rem;
+      border-radius: var(--radius);
+      margin-top: 1.5rem;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .nft-highlight h3 {
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .nft-highlight p {
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .qfs-hero-img {
+      width: min(640px, 100%);
+      height: auto;
+      display: block;
+      margin: 0 auto 1.5rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #0a0a0a;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.25rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 255, 65, 0.28);
+      background: var(--matrix-soft);
+      color: var(--matrix);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-top: 2rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.6rem;
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      margin-bottom: 0;
+    }
+
+    .disclaimer-box {
+      margin: 2rem auto 0;
+      max-width: 720px;
+      padding: 1.35rem 1.5rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--card);
+      text-align: left;
+    }
+
+    .disclaimer-box h3 {
+      margin-bottom: 0.7rem;
+    }
+
+    .disclaimer-box p {
+      font-size: 0.92rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .disclaimer-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    footer {
+      background: #030303;
+      border-top: 1px solid var(--border);
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+
+    footer a {
+      color: var(--fg-muted);
+      text-decoration: none;
+      margin: 0 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    footer a:hover {
+      color: var(--matrix);
+    }
+
+    .footer-logo {
+      width: 56px;
+      height: 56px;
+      margin-bottom: 1rem;
+      border-radius: 50%;
+      border: 1.5px solid var(--matrix);
+      box-shadow: 0 0 16px var(--matrix-glow);
+    }
+
+    .footer-title {
+      margin-bottom: 1.25rem;
+      color: var(--fg);
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .disclaimer {
+      font-size: 0.75rem;
+      color: #555;
+      max-width: 620px;
+      margin: 1.75rem auto 0;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 860px) {
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(5, 5, 5, 0.97);
+        flex-direction: column;
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--border);
+        gap: 0.25rem;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-toggle {
+        display: block;
+      }
+
+      main {
+        padding: 5.5rem 1.15rem 3.5rem;
+      }
+
+      .nft-highlight {
+        padding: 1.5rem 1.15rem;
+      }
+
+      .btn-row {
+        gap: 0.6rem;
+      }
+
+      .btn {
+        padding: 0.7rem 1.15rem;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+
+  <nav>
+    <a href="../" class="nav-brand">
+      <img src="https://xrhrabbithole.github.io/XRH-rabbit-hole/xrh-icon-256.png" alt="XRH Logo" />
+      <span>XRH</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../#home">Home</a></li>
+      <li><a href="../#about">About</a></li>
+      <li><a href="../game/">Games</a></li>
+      <li><a href="./" aria-current="page">QFS</a></li>
+      <li><a href="../#nft">NFT</a></li>
+      <li><a href="../#richlist">Token Info</a></li>
+      <li><a href="../#stream">Stream</a></li>
+      <li><a href="../#buy">Path</a></li>
+      <li><a href="../#burn">Burn</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="container">
+      <h2><span class="mono">//</span> QFS Companion</h2>
+      <p class="status-pill">Publishing soon</p>
+      <div class="nft-highlight">
+        <img src="../qfs-companion.jpg" alt="XRH × QFS Companion artwork" class="qfs-hero-img" />
+        <p class="tagline">Educational desk</p>
+        <h1>XRH × QFS Companion</h1>
+        <p class="lead">
+          Educational desk for RPR, ASC, ARK, PLR, Snowball, and ViVA holders. Read-only. Not financial advice. Never asks for a seed.
+        </p>
+        <p>
+          This page is the public home for the companion while the app is being prepared.
+          When it is published, the button below will open the live desk.
+        </p>
+
+        <!--
+          COMPANION_APP_URL
+          One-line swap after Publish: set the live companion URL in the constant below.
+          Leave it empty until the app is published. Do not invent or guess a URL.
+        -->
+        <div class="btn-row" style="margin-top: 1.5rem;">
+          <button type="button" class="btn btn-primary" id="companionOpenBtn" disabled aria-disabled="true">Publishing soon</button>
+          <a href="../" class="btn">Back to XRH</a>
+        </div>
+      </div>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>Read-only</h3>
+          <p>The companion is an educational desk. It is designed to present information without taking custody of funds.</p>
+        </div>
+        <div class="card">
+          <h3>Never asks for a seed</h3>
+          <p>No seed phrase, private key, or wallet secret belongs in this companion. If anything asks for one, it is not this desk.</p>
+        </div>
+        <div class="card">
+          <h3>Not financial advice</h3>
+          <p>Nothing here is a recommendation to buy, sell, hold, or vote. Verify every figure on the public ledger and official project channels.</p>
+        </div>
+      </div>
+
+      <div class="disclaimer-box">
+        <h3>Independence and educational use</h3>
+        <p>
+          The XRH × QFS Companion is an independent educational resource created solely for educational purposes.
+          It is not financial, legal, or tax advice.
+        </p>
+        <p>
+          Quantum Financial Systems (QFS) did not create, commission, endorse, or collaborate on this companion.
+          It is not affiliated with QFS, and it is not affiliated with, endorsed by, or created in collaboration with any referenced token project, including RPR, ASC, ARK, PLR, Snowball, and ViVA.
+        </p>
+        <p>
+          Names of tokens, apps, and projects appear only so holders can identify the public materials being discussed.
+          Always confirm details with official sources before acting.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <img src="https://xrhrabbithole.github.io/XRH-rabbit-hole/xrh-icon-256.png" alt="XRH" class="footer-logo" />
+    <p class="footer-title">XRH — The Rabbit Hole</p>
+    <div>
+      <a href="https://x.com/TheRabbitH0LZ" target="_blank" rel="noopener">X / Twitter</a>
+      <a href="https://t.me/+w4SHfsBqsfFlODdh" target="_blank" rel="noopener">Telegram</a>
+      <a href="https://xrpl.to/token/r9xu7pdBEx4DdiatMqAUFodgxaPkfFU1Zw-XRH" target="_blank" rel="noopener">Trade</a>
+    </div>
+    <p class="disclaimer">
+      This is a community website for the XRH meme token on the XRP Ledger. Not financial advice.
+      Cryptocurrency is highly risky. DYOR. The XRH × QFS Companion is an independent educational resource.
+      It is not affiliated with, endorsed by, or created in collaboration with QFS or any referenced token project.
+    </p>
+  </footer>
+
+  <script>
+    // One-line swap after Publish: set this to the live companion URL.
+    // Leave empty until the companion app is published. Do not invent a URL.
+    const COMPANION_APP_URL = "";
+
+    const toggle = document.getElementById('navToggle');
+    const links = document.getElementById('navLinks');
+    toggle.addEventListener('click', () => links.classList.toggle('open'));
+    links.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => links.classList.remove('open'));
+    });
+
+    (function wireCompanionButton() {
+      const btn = document.getElementById('companionOpenBtn');
+      if (!btn) return;
+      const url = (COMPANION_APP_URL || '').trim();
+      if (!url) {
+        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
+        btn.textContent = 'Publishing soon';
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = url;
+      link.className = 'btn btn-primary';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Open the companion';
+      btn.replaceWith(link);
+    })();
+
+    const canvas = document.getElementById('matrix-bg');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFXRH$RABBIT';
+    const fontSize = 14;
+    let columns = Math.floor(canvas.width / fontSize);
+    let drops = Array(columns).fill(1);
+
+    function draw() {
+      ctx.fillStyle = 'rgba(5, 5, 5, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00ff41';
+      ctx.font = fontSize + 'px monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(draw, 45);
+
+    window.addEventListener('resize', () => {
+      columns = Math.floor(canvas.width / fontSize);
+      drops = Array(columns).fill(1);
+    });
+  </script>
+</body>
+</html>
