@@ -284,15 +284,20 @@
       margin-right: auto;
     }
 
+    .qfs-panel {
+      background: linear-gradient(145deg, rgba(0, 255, 65, 0.05) 0%, rgba(5, 5, 5, 0.34) 100%);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
     .qfs-hero-img {
-      width: min(640px, 100%);
+      width: min(560px, 100%);
       height: auto;
       display: block;
       margin: 0 auto 1.5rem;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #0a0a0a;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      background: transparent;
+      border: 0;
+      box-shadow: none;
     }
 
     .status-pill {
@@ -464,8 +469,8 @@
   <main>
     <div class="container">
       <h2><span class="mono">//</span> QFS Companion</h2>
-      <div class="nft-highlight">
-        <img src="../qfs-companion.jpg" alt="XRH × QFS Companion artwork" class="qfs-hero-img" />
+      <div class="nft-highlight qfs-panel">
+        <img src="../qfs-companion.png" alt="XRH × QFS Companion artwork" class="qfs-hero-img" />
         <p class="tagline">Educational desk</p>
         <h1>XRH × QFS Companion</h1>
         <p class="lead">
