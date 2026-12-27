@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XRH Analytics — FINOS Perspective | The Rabbit Hole</title>
+  <meta name="description" content="Read-only XRH analytics explorer powered by FINOS Perspective. Live XRPL AMM stats, trustline holders, and the Dec 26, 2026 airdrop dataset." />
+  <link rel="canonical" href="https://xrhrabbithole.com/analytics/" />
+  <link rel="icon" href="https://xrhrabbithole.github.io/XRH-rabbit-hole/xrh-icon-256.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer@3.8.0/dist/css/themes.css" />
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-elevated: #0c0c0c;
+      --fg: #f5f5f5;
+      --fg-muted: #a0a0a0;
+      --matrix: #00ff41;
+      --matrix-soft: rgba(0, 255, 65, 0.12);
+      --matrix-glow: rgba(0, 255, 65, 0.35);
+      --card: rgba(18, 18, 18, 0.75);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(0, 255, 65, 0.35);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #matrix-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.16;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.75rem;
+      background: rgba(5, 5, 5, 0.88);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--fg);
+      font-weight: 600;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--matrix);
+      box-shadow: 0 0 12px var(--matrix-glow);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.25rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--fg-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 0.45rem 0.72rem;
+      border-radius: 8px;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--matrix);
+      background: var(--matrix-soft);
+    }
+
+    .nav-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      padding: 0.4rem 0.7rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    main {
+      width: min(1280px, calc(100% - 2rem));
+      margin: 0 auto;
+      padding: 1.4rem 0 2.5rem;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: flex-end;
+      margin-bottom: 1rem;
+    }
+
+    .kicker {
+      color: var(--matrix);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+
+    h1 {
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .lead {
+      color: var(--fg-muted);
+      max-width: 62ch;
+      margin-top: 0.45rem;
+      font-size: 0.95rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      border-radius: 10px;
+      padding: 0.62rem 0.95rem;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--border-hover); color: var(--matrix); }
+    .btn-primary {
+      background: var(--matrix-soft);
+      border-color: var(--border-hover);
+      color: var(--matrix);
+    }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+
+    .disclaimer {
+      border: 1px solid var(--border-hover);
+      background: var(--matrix-soft);
+      color: #d7ffe4;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.95rem;
+      font-size: 0.86rem;
+      margin-bottom: 1rem;
+    }
+
+    .kpi-bar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.8rem;
+      min-width: 0;
+    }
+
+    .kpi .label {
+      color: var(--fg-muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi .value {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.92rem;
+      color: var(--matrix);
+      word-break: break-word;
+    }
+
+    .kpi .sub {
+      color: var(--fg-muted);
+      font-size: 0.72rem;
+      margin-top: 0.2rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border-radius: 999px;
+      padding: 0.12rem 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge.live { background: var(--matrix-soft); color: var(--matrix); }
+    .badge.snapshot { background: rgba(255, 196, 0, 0.12); color: #ffd166; }
+    .badge.loading { background: rgba(255,255,255,0.06); color: var(--fg-muted); }
+
+    .panel {
+      background: rgba(8, 8, 8, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+      margin-bottom: 0.8rem;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      flex: 1 1 420px;
+    }
+
+    .preset {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #0b0b0b;
+      color: var(--fg-muted);
+      border-radius: 999px;
+      padding: 0.48rem 0.8rem;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset:hover { color: var(--matrix); border-color: var(--border-hover); }
+    .preset.active {
+      color: #041108;
+      background: var(--matrix);
+      border-color: var(--matrix);
+    }
+
+    .search-wrap {
+      flex: 1 1 240px;
+      min-width: 200px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      background: #070707;
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.62rem 0.8rem;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.82rem;
+    }
+
+    .search-wrap input:focus {
+      outline: none;
+      border-color: var(--border-hover);
+      box-shadow: 0 0 0 3px var(--matrix-soft);
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      color: var(--fg-muted);
+      font-size: 0.8rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .viewer-stack {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .viewer-stack.split {
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+
+    perspective-viewer {
+      display: block;
+      width: 100%;
+      height: min(68vh, 760px);
+      min-height: 460px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #050505;
+    }
+
+    perspective-viewer.is-hidden {
+      display: none !important;
+      height: 0 !important;
+      min-height: 0 !important;
+      border: 0;
+    }
+
+    .viewer-stack.split perspective-viewer { height: min(62vh, 680px); }
+
+    perspective-viewer,
+    perspective-viewer[theme="Solarized Dark"] {
+      --plugin--background: #050505 !important;
+      --root--background: #0c0c0c !important;
+      background: #050505 !important;
+      color: #f5f5f5 !important;
+      --icon--color: #00ff41 !important;
+      --active--color: #00ff41 !important;
+      --inactive--color: #8d8d8d !important;
+      --inactive--border-color: #2a2a2a !important;
+      --d3fc-series: #00ff41 !important;
+      --d3fc-series-1: #00ff41 !important;
+      --d3fc-series-2: #7dff9a !important;
+      --d3fc-axis-ticks--color: #d7ffe4 !important;
+      --d3fc-gridline--color: #1d1d1d !important;
+      --d3fc-legend--text: #f5f5f5 !important;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 0.75rem;
+      border: 1px solid rgba(255, 80, 80, 0.35);
+      background: rgba(80, 0, 0, 0.25);
+      color: #ffb4b4;
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.85rem;
+    }
+
+    footer {
+      width: min(1280px, calc(100% - 2rem));
+      margin: 0 auto 2rem;
+      color: #666;
+      font-size: 0.78rem;
+    }
+
+    footer a { color: var(--matrix); text-decoration: none; }
+
+    @media (max-width: 980px) {
+      .kpi-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .viewer-stack.split { grid-template-columns: 1fr; }
+      .hero { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 860px) {
+      nav { padding: 0.8rem 1rem; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(5, 5, 5, 0.97);
+        flex-direction: column;
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-links.open { display: flex; }
+      .nav-toggle { display: block; }
+      main { width: min(100% - 1.2rem, 1280px); padding-top: 1rem; }
+      .kpi-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      perspective-viewer, .viewer-stack.split perspective-viewer {
+        height: 58vh;
+        min-height: 380px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+  <nav>
+    <a href="../" class="nav-brand">
+      <img src="https://xrhrabbithole.github.io/XRH-rabbit-hole/xrh-icon-256.png" alt="XRH Logo" />
+      <span>XRH</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../">Home</a></li>
+      <li><a href="../game/">Games</a></li>
+      <li><a href="../ftwrnfts/">FTWR NFTs</a></li>
+      <li><a href="./" class="active">Analytics</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="hero">
+      <div>
+        <div class="kicker">Preview · FINOS Perspective</div>
+        <h1>XRH Analytics Explorer</h1>
+        <p class="lead">Pivot, filter, sort, and chart the Dec 26, 2026 airdrop plus live XRPL AMM and trustline data. No wallet connection. No seed.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="refreshBtn" type="button">Refresh XRPL</button>
+      </div>
+    </div>
+
+    <p class="disclaimer">Read-only public XRPL ledger data. Educational only. Not financial advice. Never asks for a seed.</p>
+
+    <section class="kpi-bar" aria-label="Live XRPL KPIs">
+      <article class="kpi">
+        <div class="label">Ledger</div>
+        <div class="value" id="kpiLedger">—</div>
+        <div class="sub" id="kpiLedgerSub">Waiting for XRPL</div>
+      </article>
+      <article class="kpi">
+        <div class="label">AMM XRP</div>
+        <div class="value" id="kpiAmmXrp">—</div>
+        <div class="sub">Pool rf5BUNqE…EpdX</div>
+      </article>
+      <article class="kpi">
+        <div class="label">AMM XRH</div>
+        <div class="value" id="kpiAmmXrh">—</div>
+        <div class="sub" id="kpiPrice">Spot —</div>
+      </article>
+      <article class="kpi">
+        <div class="label">Holders</div>
+        <div class="value" id="kpiHolders">—</div>
+        <div class="sub" id="kpiHoldersSub"><span class="badge loading" id="holdersBadge">loading</span></div>
+      </article>
+      <article class="kpi">
+        <div class="label">Airdrop wallets</div>
+        <div class="value" id="kpiAirdropWallets">1,413</div>
+        <div class="sub">Ledger 109264047</div>
+      </article>
+      <article class="kpi">
+        <div class="label">Airdrop XRH</div>
+        <div class="value" id="kpiAirdropXrh">3,712,425</div>
+        <div class="sub">2 undeliverable excluded</div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="presets" id="presetBar">
+          <button class="preset active" data-preset="recipients" type="button">Airdrop Recipients (9 → XRH Only)</button>
+          <button class="preset" data-preset="tiers" type="button">Airdrop by Tier (Chart)</button>
+          <button class="preset" data-preset="groups" type="button">Token Group Breakdown</button>
+          <button class="preset" data-preset="holders" type="button">Live XRH Holders</button>
+        </div>
+        <div class="search-wrap">
+          <input id="walletSearch" type="search" placeholder="Search wallet r…" autocomplete="off" spellcheck="false" />
+        </div>
+      </div>
+      <div class="status-row">
+        <div id="viewStatus">Loading FINOS Perspective…</div>
+        <div id="searchStatus">1,413 deliverable airdrop wallets</div>
+      </div>
+      <div class="viewer-stack" id="viewerStack">
+        <perspective-viewer id="viewer" theme="Solarized Dark"></perspective-viewer>
+        <perspective-viewer id="holderChart" class="is-hidden" theme="Solarized Dark"></perspective-viewer>
+      </div>
+      <div class="error-box" id="errorBox"></div>
+    </section>
+  </main>
+
+  <footer>
+    Issuer <a href="https://xrpl.to/address/r9xu7pdBEx4DdiatMqAUFodgxaPkfFU1Zw" target="_blank" rel="noopener">r9xu7pdBEx4DdiatMqAUFodgxaPkfFU1Zw</a>
+    · AMM <a href="https://xrpl.to/address/rf5BUNqEYi159nP3Hew1i1rkoWvguZEpdX" target="_blank" rel="noopener">rf5BUNqEYi159nP3Hew1i1rkoWvguZEpdX</a>
+    · Data stays in your browser.
+  </footer>
+
+  <script>
+    const toggle = document.getElementById('navToggle');
+    const links = document.getElementById('navLinks');
+    toggle.addEventListener('click', () => links.classList.toggle('open'));
+    links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => links.classList.remove('open')));
+
+    const canvas = document.getElementById('matrix-bg');
+    const ctx = canvas.getContext('2d');
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resize();
+    window.addEventListener('resize', resize);
+    const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFXRH$RABBIT';
+    const fontSize = 14;
+    let columns = Math.floor(canvas.width / fontSize);
+    let drops = Array(columns).fill(1);
+    function draw() {
+      ctx.fillStyle = 'rgba(5, 5, 5, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00ff41';
+      ctx.font = fontSize + 'px monospace';
+      columns = Math.floor(canvas.width / fontSize);
+      if (drops.length !== columns) drops = Array(columns).fill(1);
+      for (let i = 0; i < drops.length; i++) {
+        ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+    setInterval(draw, 45);
+  </script>
+
+  <script type="module">
+    import perspective from "https://cdn.jsdelivr.net/npm/@finos/perspective@3.8.0/dist/cdn/perspective.js";
+    import "https://cdn.jsdelivr.net/npm/@finos/perspective-viewer@3.8.0/dist/cdn/perspective-viewer.js";
+    import "https://cdn.jsdelivr.net/npm/@finos/perspective-viewer-datagrid@3.8.0/dist/cdn/perspective-viewer-datagrid.js";
+    import "https://cdn.jsdelivr.net/npm/@finos/perspective-viewer-d3fc@3.8.0/dist/cdn/perspective-viewer-d3fc.js";
+
+    const ISSUER = "r9xu7pdBEx4DdiatMqAUFodgxaPkfFU1Zw";
+    const AMM_ACCOUNT = "rf5BUNqEYi159nP3Hew1i1rkoWvguZEpdX";
+    const CURRENCY = "XRH";
+    const AIRDROP_LEDGER = 109264047;
+    const RPC_HTTP = ["https://xrplcluster.com/", "https://xrpl.ws/"];
+    const RPC_WS = ["wss://xrplcluster.com", "wss://s1.ripple.com"];
+    const GROUP_FLAGS = ["ASC","RPR","ARK","BOX","PLR","STX","GRIM","XRH_LP","FTWR_NFT","XRH_HOLDERS"];
+
+    const viewer = document.getElementById("viewer");
+    const holderChart = document.getElementById("holderChart");
+    const viewerStack = document.getElementById("viewerStack");
+    const errorBox = document.getElementById("errorBox");
+    const viewStatus = document.getElementById("viewStatus");
+    const searchStatus = document.getElementById("searchStatus");
+    const searchInput = document.getElementById("walletSearch");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    const state = {
+      worker: null,
+      airdropTable: null,
+      holdersTable: null,
+      groupTable: null,
+      airdropRows: [],
+      groupRows: [],
+      holderRows: [],
+      holdersMode: "snapshot",
+      holdersLedger: null,
+      holderChartReady: false,
+      viewerReady: false,
+      preset: "recipients",
+      search: "",
+    };
+
+    function fmt(n, digits = 2) {
+      if (n == null || Number.isNaN(Number(n))) return "—";
+      return Number(n).toLocaleString(undefined, { maximumFractionDigits: digits });
+    }
+
+    function showError(msg) {
+      errorBox.style.display = "block";
+      errorBox.textContent = msg;
+    }
+
+    function clearError() {
+      errorBox.style.display = "none";
+      errorBox.textContent = "";
+    }
+
+    function bucketFor(balance) {
+      if (balance < 1) return "0 · < 1";
+      if (balance < 1000) return "1 · 1 – 1K";
+      if (balance < 10000) return "2 · 1K – 10K";
+      if (balance < 100000) return "3 · 10K – 100K";
+      if (balance < 1000000) return "4 · 100K – 1M";
+      return "5 · 1M+";
+    }
+
+    function tierChartLabel(tierCount, tierLabel) {
+      return String(tierCount) + " · " + tierLabel;
+    }
+
+    function withTimeout(promise, ms, label) {
+      return new Promise((resolve, reject) => {
+        const t = setTimeout(() => reject(new Error(label + " timed out")), ms);
+        promise.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+      });
+    }
+
+    async function rpcHttp(url, method, params, timeoutMs) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ method, params: [params] }),
+          signal: ctrl.signal,
+        });
+        if (!res.ok) throw new Error(url + " HTTP " + res.status);
+        const json = await res.json();
+        const result = json.result || json;
+        if (result.error) throw new Error(result.error_message || result.error);
+        return result;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function rpcWs(url, method, params, timeoutMs) {
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        const ws = new WebSocket(url);
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            try { ws.close(); } catch (_) {}
+            reject(new Error(url + " timed out"));
+          }
+        }, timeoutMs);
+        ws.addEventListener("open", () => {
+          ws.send(JSON.stringify({ id: 1, command: method, ...params }));
+        });
+        ws.addEventListener("message", (ev) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          try {
+            const json = JSON.parse(ev.data);
+            const result = json.result || json;
+            ws.close();
+            if (json.status === "error" || result.error) {
+              reject(new Error(result.error_message || result.error || "XRPL error"));
+            } else {
+              resolve(result);
+            }
+          } catch (err) {
+            reject(err);
+          }
+        });
+        ws.addEventListener("error", () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(new Error(url + " websocket error"));
+        });
+      });
+    }
+
+    async function rpc(method, params, timeoutMs = 8000) {
+      let lastErr = null;
+      for (const url of RPC_HTTP) {
+        try { return await rpcHttp(url, method, params, timeoutMs); }
+        catch (err) { lastErr = err; }
+      }
+      for (const url of RPC_WS) {
+        try { return await rpcWs(url, method, params, timeoutMs); }
+        catch (err) { lastErr = err; }
+      }
+      throw lastErr || new Error("XRPL RPC unavailable");
+    }
+
+    async function fetchAmmAndLedger() {
+      const [ledger, amm] = await Promise.all([
+        rpc("ledger", { ledger_index: "validated" }, 8000),
+        rpc("amm_info", {
+          asset: { currency: "XRP" },
+          asset2: { currency: CURRENCY, issuer: ISSUER },
+        }, 8000),
+      ]);
+      const ledgerIndex = ledger.ledger_index || ledger.ledger?.ledger_index || amm.ledger_index;
+      const pool = amm.amm || {};
+      if (pool.account && pool.account !== AMM_ACCOUNT) {
+        console.warn("AMM account mismatch", pool.account);
+      }
+      const xrp = Number(pool.amount || 0) / 1e6;
+      const xrh = Number(pool.amount2?.value || 0);
+      document.getElementById("kpiLedger").textContent = fmt(ledgerIndex, 0);
+      document.getElementById("kpiLedgerSub").textContent = "Validated ledger";
+      document.getElementById("kpiAmmXrp").textContent = fmt(xrp, 2);
+      document.getElementById("kpiAmmXrh").textContent = fmt(xrh, 2);
+      document.getElementById("kpiPrice").textContent = xrh ? ("Spot " + fmt(xrp / xrh, 8) + " XRP/XRH") : "Spot —";
+      return ledgerIndex;
+    }
+
+    async function fetchLiveHolders() {
+      const holders = [];
+      let marker = undefined;
+      let ledgerIndex = null;
+      do {
+        const params = { account: ISSUER, ledger_index: "validated", limit: 400 };
+        if (marker) params.marker = marker;
+        const page = await rpc("account_lines", params, 10000);
+        ledgerIndex = page.ledger_index || ledgerIndex;
+        for (const line of page.lines || []) {
+          if (line.currency !== CURRENCY) continue;
+          const balance = -Number(line.balance);
+          if (!(balance > 0)) continue;
+          holders.push({
+            account: line.account,
+            balance,
+            limit: Number(line.limit || 0),
+          });
+        }
+        marker = page.marker;
+      } while (marker);
+      holders.sort((a, b) => b.balance - a.balance);
+      return {
+        ledger_index: ledgerIndex,
+        holders: holders.map((h, i) => ({
+          rank: i + 1,
+          account: h.account,
+          balance: Number(h.balance.toFixed(8)),
+          limit: h.limit,
+          bucket: bucketFor(h.balance),
+          wallet_count: 1,
+        })),
+      };
+    }
+
+    function setHoldersBadge(mode, ledger) {
+      const badge = document.getElementById("holdersBadge");
+      badge.className = "badge " + (mode === "live" ? "live" : "snapshot");
+      badge.textContent = mode === "live" ? "live" : "snapshot";
+      document.getElementById("kpiHoldersSub").innerHTML = "";
+      document.getElementById("kpiHoldersSub").appendChild(badge);
+      const extra = document.createElement("span");
+      extra.textContent = " · ledger " + (ledger || "—");
+      document.getElementById("kpiHoldersSub").appendChild(extra);
+    }
+
+    async function loadHoldersSnapshot() {
+      const res = await fetch("./holders-snapshot.json");
+      if (!res.ok) throw new Error("holders snapshot missing");
+      return res.json();
+    }
+
+    function normalizeHolders(rows) {
+      return rows.map((row, i) => ({
+        rank: row.rank || i + 1,
+        account: row.account,
+        balance: row.balance,
+        limit: row.limit,
+        bucket: bucketFor(row.balance),
+        wallet_count: 1,
+      }));
+    }
+
+    async function replaceHoldersTable(rows) {
+      const normalized = normalizeHolders(rows);
+      if (state.holdersTable) {
+        await state.holdersTable.replace(normalized);
+      } else {
+        state.holdersTable = await state.worker.table(normalized);
+      }
+      state.holderRows = normalized;
+      document.getElementById("kpiHolders").textContent = fmt(normalized.length, 0);
+    }
+
+    function currentAddressColumn() {
+      if (state.preset === "holders") return "account";
+      if (state.preset === "groups") return null;
+      return "address";
+    }
+
+    function searchFilter() {
+      const q = state.search.trim();
+      const column = currentAddressColumn();
+      if (!q || !column) return [];
+      return [[column, "contains", q]];
+    }
+
+    function buildGroupRows(rows) {
+      return GROUP_FLAGS.map((group) => {
+        const matched = rows.filter((row) => row[group]);
+        return {
+          group,
+          recipients: matched.length,
+          total_xrh: matched.reduce((sum, row) => sum + row.xrh_amount, 0),
+          wallet_count: matched.length,
+        };
+      });
+    }
+
+    function presetConfig(name) {
+      const filter = searchFilter();
+      if (name === "recipients") {
+        return {
+          plugin: "Datagrid",
+          columns: ["address", "tier_count", "tier_label", "groups", "xrh_amount", ...GROUP_FLAGS],
+          sort: [["tier_count", "desc"], ["xrh_amount", "desc"]],
+          group_by: [],
+          split_by: [],
+          aggregates: {},
+          filter,
+          settings: false,
+          theme: "Solarized Dark",
+        };
+      }
+      if (name === "tiers") {
+        return {
+          plugin: "Y Bar",
+          columns: ["xrh_amount"],
+          group_by: ["tier_chart"],
+          split_by: [],
+          aggregates: { xrh_amount: "sum", wallet_count: "sum" },
+          sort: [["tier_chart", "desc"]],
+          filter,
+          settings: false,
+          theme: "Solarized Dark",
+        };
+      }
+      if (name === "groups") {
+        return {
+          plugin: "Y Bar",
+          columns: ["recipients"],
+          group_by: ["group"],
+          split_by: [],
+          aggregates: { recipients: "sum", total_xrh: "sum" },
+          sort: [["recipients", "desc"]],
+          filter: [],
+          settings: false,
+          theme: "Solarized Dark",
+        };
+      }
+      return {
+        plugin: "Datagrid",
+        columns: ["rank", "account", "balance", "bucket", "limit"],
+        sort: [["balance", "desc"]],
+        group_by: [],
+        split_by: [],
+        aggregates: {},
+        filter,
+        settings: false,
+        theme: "Solarized Dark",
+      };
+    }
+
+    function nextFrame() {
+      return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
+
+    async function applyPreset(name) {
+      clearError();
+      state.preset = name;
+      document.querySelectorAll(".preset").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.preset === name);
+      });
+      const holdersView = name === "holders";
+      holderChart.classList.toggle("is-hidden", !holdersView);
+      viewerStack.classList.toggle("split", holdersView);
+      await nextFrame();
+
+      if (holdersView) {
+        if (state.viewerReady) {
+          try { await viewer.reset(); } catch (_) {}
+        }
+        await viewer.load(state.holdersTable);
+        await viewer.restore(presetConfig("holders"));
+        await nextFrame();
+        if (state.holderChartReady) {
+          try { await holderChart.reset(); } catch (_) {}
+        }
+        await holderChart.load(state.holdersTable);
+        state.holderChartReady = true;
+        await holderChart.restore({
+          plugin: "X Bar",
+          columns: ["wallet_count"],
+          group_by: ["bucket"],
+          aggregates: { wallet_count: "sum" },
+          sort: [["bucket", "desc"]],
+          filter: searchFilter(),
+          settings: false,
+          theme: "Solarized Dark",
+        });
+        viewStatus.textContent = "Live XRH holders · " + (state.holdersMode === "live" ? "live XRPL" : "snapshot") + " · ledger " + (state.holdersLedger || "—");
+      } else if (name === "groups") {
+        if (state.viewerReady) {
+          try { await viewer.reset(); } catch (_) {}
+        }
+        await viewer.load(state.groupTable);
+        await viewer.restore(presetConfig("groups"));
+        viewStatus.textContent = "Token group breakdown · recipient counts · ledger " + AIRDROP_LEDGER;
+      } else {
+        if (state.viewerReady) {
+          try { await viewer.reset(); } catch (_) {}
+        }
+        await viewer.load(state.airdropTable);
+        await viewer.restore(presetConfig(name));
+        const labels = {
+          recipients: "Airdrop recipients · sorted by tier then XRH",
+          tiers: "Airdrop by tier · total XRH and wallet count",
+        };
+        viewStatus.textContent = labels[name] + " · ledger " + AIRDROP_LEDGER;
+      }
+      state.viewerReady = true;
+      updateSearchStatus();
+      await nextFrame();
+      await viewer.resize(true);
+      if (holdersView) await holderChart.resize(true);
+      setTimeout(() => {
+        viewer.resize(true).catch(() => {});
+        if (holdersView) holderChart.resize(true).catch(() => {});
+      }, 250);
+    }
+
+    function updateSearchStatus() {
+      const q = state.search.trim();
+      if (state.preset === "holders") {
+        const total = state.holderRows.length;
+        const matched = q ? state.holderRows.filter((r) => r.account.includes(q)).length : total;
+        searchStatus.textContent = q ? (matched + " matching holders") : (fmt(total, 0) + " XRH trustline holders");
+      } else {
+        const total = state.airdropRows.length;
+        const matched = q ? state.airdropRows.filter((r) => r.address.includes(q)).length : total;
+        searchStatus.textContent = q ? (matched + " matching airdrop wallets") : (fmt(total, 0) + " deliverable airdrop wallets");
+      }
+    }
+
+    async function refreshXrpl() {
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "Refreshing…";
+      try {
+        await fetchAmmAndLedger();
+      } catch (err) {
+        document.getElementById("kpiLedgerSub").textContent = "RPC slow · AMM unavailable";
+      }
+      try {
+        const live = await withTimeout(fetchLiveHolders(), 25000, "Holders");
+        await replaceHoldersTable(live.holders);
+        state.holdersMode = "live";
+        state.holdersLedger = live.ledger_index;
+        setHoldersBadge("live", live.ledger_index);
+      } catch (err) {
+        const snap = await loadHoldersSnapshot();
+        await replaceHoldersTable(snap.holders);
+        state.holdersMode = "snapshot";
+        state.holdersLedger = snap.ledger_index;
+        setHoldersBadge("snapshot", snap.ledger_index);
+      }
+      if (state.preset === "holders") await applyPreset("holders");
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = "Refresh XRPL";
+    }
+
+    async function boot() {
+      try {
+        clearError();
+        viewStatus.textContent = "Loading FINOS Perspective WASM…";
+        await customElements.whenDefined("perspective-viewer");
+        state.worker = await perspective.worker();
+
+        const airdrop = await fetch("./airdrop.json").then((r) => r.json());
+        if (airdrop.wallet_count !== 1413 || airdrop.total_xrh !== 3712425) {
+          throw new Error("Airdrop dataset failed verification");
+        }
+        const tierWallets = {};
+        for (const row of airdrop.rows) {
+          tierWallets[row.tier_count] = (tierWallets[row.tier_count] || 0) + 1;
+        }
+        state.airdropRows = airdrop.rows.map((row) => ({
+          ...row,
+          tier_chart: tierChartLabel(row.tier_count, row.tier_label) + " (" + tierWallets[row.tier_count] + ")",
+        }));
+        state.airdropTable = await state.worker.table(state.airdropRows);
+        state.groupRows = buildGroupRows(state.airdropRows);
+        state.groupTable = await state.worker.table(state.groupRows);
+
+        const snap = await loadHoldersSnapshot();
+        await replaceHoldersTable(snap.holders);
+        state.holdersMode = "snapshot";
+        state.holdersLedger = snap.ledger_index;
+        setHoldersBadge("snapshot", snap.ledger_index);
+
+        await applyPreset("recipients");
+        setTimeout(() => viewer.resize(true).catch(() => {}), 400);
+        refreshXrpl().catch((err) => showError("XRPL refresh failed: " + err.message));
+      } catch (err) {
+        showError("Perspective failed to load: " + err.message);
+        viewStatus.textContent = "Failed to load";
+      }
+    }
+
+    document.getElementById("presetBar").addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".preset");
+      if (!btn) return;
+      applyPreset(btn.dataset.preset).catch((err) => showError(err.message));
+    });
+
+    let searchTimer = 0;
+    searchInput.addEventListener("input", () => {
+      state.search = searchInput.value.trim();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        applySearch().catch((err) => showError(err.message));
+      }, 60);
+    });
+
+    async function applySearch() {
+      clearError();
+      const filter = searchFilter();
+      if (state.preset === "groups") {
+        updateSearchStatus();
+        return;
+      }
+      await viewer.restore({ filter });
+      if (state.preset === "holders") await holderChart.restore({ filter });
+      updateSearchStatus();
+    }
+
+    refreshBtn.addEventListener("click", () => {
+      refreshXrpl().catch((err) => showError(err.message));
+    });
+
+    window.addEventListener("resize", () => {
+      viewer.resize(true).catch(() => {});
+      if (!holderChart.classList.contains("is-hidden")) holderChart.resize(true).catch(() => {});
+    });
+
+    boot();
+  </script>
+</body>
+</html>
