@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Follow The White Rabbit | XRH NFT Collection</title>
+  <meta name="description" content="Follow The White Rabbit is a utility NFT collection from The Rabbit Hole. Four 3D designs, 125 editions each, 500 total supply. Mint on OpulX." />
+  <link rel="canonical" href="https://xrhrabbithole.com/ftwrnfts/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://xrhrabbithole.com/ftwrnfts/" />
+  <meta property="og:title" content="Follow The White Rabbit | XRH NFT Collection" />
+  <meta property="og:description" content="Follow The White Rabbit is a utility NFT collection from The Rabbit Hole. Four 3D designs, 125 editions each, 500 total supply. Mint on OpulX." />
+  <meta property="og:image" content="https://xrhrabbithole.com/ftwrnfts/og.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Follow The White Rabbit collection artwork" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Follow The White Rabbit | XRH NFT Collection" />
+  <meta name="twitter:description" content="Follow The White Rabbit is a utility NFT collection from The Rabbit Hole. Four 3D designs, 125 editions each, 500 total supply. Mint on OpulX." />
+  <meta name="twitter:image" content="https://xrhrabbithole.com/ftwrnfts/og.jpg" />
+  <meta name="twitter:image:alt" content="Follow The White Rabbit collection artwork" />
+  <link rel="icon" href="https://xrhrabbithole.github.io/XRH-rabbit-hole/xrh-icon-256.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-elevated: #0c0c0c;
+      --fg: #f5f5f5;
+      --fg-muted: #a0a0a0;
+      --matrix: #00ff41;
+      --matrix-soft: rgba(0, 255, 65, 0.12);
+      --matrix-glow: rgba(0, 255, 65, 0.35);
+      --card: rgba(18, 18, 18, 0.75);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(0, 255, 65, 0.35);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #matrix-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.18;
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.75rem;
+      background: rgba(5, 5, 5, 0.8);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--fg);
+      font-weight: 600;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--matrix);
+      box-shadow: 0 0 12px var(--matrix-glow);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.25rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--fg-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 0.45rem 0.72rem;
+      border-radius: 8px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a[aria-current="page"] {
+      color: var(--matrix);
+      background: var(--matrix-soft);
+    }
+
+    .nav-toggle {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      padding: 0.4rem 0.7rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    main {
+      padding: 7rem 1.5rem 5rem;
+    }
+
+    .container {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 5.5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      margin-bottom: 0.5rem;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+      font-weight: 600;
+      color: var(--fg);
+      margin: 2.75rem 0 1.25rem;
+      text-align: center;
+      letter-spacing: -0.03em;
+    }
+
+    h2 .mono {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--matrix);
+      font-weight: 500;
+      font-size: 0.85em;
+      margin-right: 0.35rem;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      color: var(--fg);
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin-bottom: 1rem;
+      font-size: 1.05rem;
+      color: var(--fg-muted);
+    }
+
+    .lead {
+      font-size: 1.15rem;
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 2.25rem;
+      color: var(--fg-muted);
+      line-height: 1.7;
+    }
+
+    .tagline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--matrix);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin: 0.75rem 0 0.4rem;
+      text-align: center;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-top: 1.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1.4rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--fg);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--matrix);
+      color: var(--matrix);
+      background: var(--matrix-soft);
+      box-shadow: 0 0 20px var(--matrix-glow);
+    }
+
+    .btn-primary {
+      background: var(--matrix);
+      color: #000;
+      border-color: var(--matrix);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: #00e03a;
+      color: #000;
+      border-color: #00e03a;
+      box-shadow: 0 0 24px var(--matrix-glow);
+    }
+
+    .nft-highlight {
+      background: linear-gradient(145deg, rgba(0, 255, 65, 0.06) 0%, rgba(18, 18, 18, 0.9) 100%);
+      border: 1px solid rgba(0, 255, 65, 0.2);
+      padding: 2.25rem;
+      border-radius: var(--radius);
+      margin-top: 1.5rem;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .nft-highlight h3 {
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .nft-highlight p {
+      max-width: 620px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hero-img {
+      width: min(720px, 100%);
+      height: auto;
+      display: block;
+      margin: 0 auto 1.5rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin: 2.25rem 0 0;
+    }
+
+    .info-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.35rem 1rem;
+      text-align: center;
+      border-radius: var(--radius-sm);
+      backdrop-filter: blur(8px);
+    }
+
+    .info-box .label {
+      font-size: 0.75rem;
+      color: var(--fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+    }
+
+    .info-box .value {
+      font-size: 1.25rem;
+      color: var(--matrix);
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.15rem 1.15rem 1.4rem;
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      margin-bottom: 0;
+    }
+
+    .disclaimer-box {
+      margin: 2rem auto 0;
+      max-width: 720px;
+      padding: 1.35rem 1.5rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--card);
+      text-align: left;
+    }
+
+    .disclaimer-box h3 {
+      margin-bottom: 0.7rem;
+    }
+
+    .disclaimer-box p {
+      font-size: 0.92rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .disclaimer-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    footer {
+      background: #030303;
+      border-top: 1px solid var(--border);
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+
+    footer a {
+      color: var(--fg-muted);
+      text-decoration: none;
+      margin: 0 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    footer a:hover {
+      color: var(--matrix);
+    }
+
+    .footer-logo {
+      width: 56px;
+      height: 56px;
+      margin-bottom: 1rem;
+      border-radius: 50%;
+      border: 1.5px solid var(--matrix);
+      box-shadow: 0 0 16px var(--matrix-glow);
+    }
+
+    .footer-title {
+      margin-bottom: 1.25rem;
+      color: var(--fg);
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .disclaimer {
+      font-size: 0.75rem;
+      color: #555;
+      max-width: 620px;
+      margin: 1.75rem auto 0;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 860px) {
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: rgba(5, 5, 5, 0.97);
+        flex-direction: column;
+        padding: 0.75rem;
+        border-bottom: 1px solid var(--border);
+        gap: 0.25rem;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-toggle {
+        display: block;
+      }
+
+      main {
+        padding: 5.5rem 1.15rem 3.5rem;
+      }
+
+      .nft-highlight {
+        padding: 1.5rem 1.15rem;
+      }
+
+      .btn-row {
+        gap: 0.6rem;
+      }
+
+      .btn {
+        padding: 0.7rem 1.15rem;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+
+  <nav>
+    <a href="../" class="nav-brand">
+      <img src="https://xrhrabbithole.github.io/XRH-rabbit-hole/xrh-icon-256.png" alt="XRH Logo" />
+      <span>XRH</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../#home">Home</a></li>
+      <li><a href="../#about">About</a></li>
+      <li><a href="../game/">Games</a></li>
+      <li><a href="../#nft">NFT</a></li>
+      <li><a href="./" aria-current="page">FTWR NFTs</a></li>
+      <li><a href="../#richlist">Token Info</a></li>
+      <li><a href="../#stream">Stream</a></li>
+      <li><a href="../#buy">Path</a></li>
+      <li><a href="../#burn">Burn</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="container">
+      <h2 style="margin-top: 0;"><span class="mono">//</span> Follow The White Rabbit</h2>
+      <div class="nft-highlight">
+        <img src="og.jpg" alt="Follow The White Rabbit collection artwork" class="hero-img" />
+        <p class="tagline">Utility NFT collection</p>
+        <h1>Follow The White Rabbit</h1>
+        <p class="lead">
+          A utility NFT collection from The Rabbit Hole. Four 3D designs, 125 editions each, 500 total supply.
+          Mint for 7 XRP on OpulX.
+        </p>
+        <p>
+          Open the live collection page for the gallery, mint status, and current holder details.
+        </p>
+
+        <!-- COLLECTION_APP_URL: https://autumn-onyx-hill-zephyr.grok.me/ -->
+        <div class="btn-row" style="margin-top: 1.5rem;">
+          <a href="https://autumn-onyx-hill-zephyr.grok.me/" class="btn btn-primary" id="collectionOpenBtn" target="_blank" rel="noopener noreferrer">Open the collection</a>
+          <a href="https://www.opulx.io/c/68a49af76173eab8ae5dfa94" class="btn" target="_blank" rel="noopener noreferrer">View on OpulX</a>
+          <a href="../" class="btn">Back to XRH</a>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <div class="label">Supply</div>
+          <div class="value">500</div>
+        </div>
+        <div class="info-box">
+          <div class="label">Editions</div>
+          <div class="value">125 × 4</div>
+        </div>
+        <div class="info-box">
+          <div class="label">Mint</div>
+          <div class="value">7 XRP</div>
+        </div>
+        <div class="info-box">
+          <div class="label">Royalty</div>
+          <div class="value">8%</div>
+        </div>
+      </div>
+
+      <h2><span class="mono">//</span> Four designs</h2>
+      <p class="lead">One collection. Four ways down the hole. Each design is a 3D XRH piece, minted in 125 editions.</p>
+      <div class="card-grid">
+        <div class="card">
+          <img src="media/golden.jpg" alt="Golden Glitch in Time NFT artwork" />
+          <h3>Golden Glitch in Time</h3>
+          <p>Who doesn’t love gold? XRH loves gold. Hold Ascension Index $ASC and become eligible for Gold $AAU and Silver $AAG.</p>
+        </div>
+        <div class="card">
+          <img src="media/grim.jpg" alt="Grim Down the Rabbit Hole NFT artwork" />
+          <h3>Grim Down the Rabbit Hole</h3>
+          <p>XRH retains the $ARK, and rewards are sent to the vault. Holding the NFTs receives rewards in ASC, GRIM, and RPR on a quarterly basis.</p>
+        </div>
+        <div class="card">
+          <img src="media/unison.jpg" alt="Unison of Light and Dark NFT artwork" />
+          <h3>Unison of Light and Dark</h3>
+          <p>Light and dark go hand in hand. One creates life and distributes; the other ends in burning glory.</p>
+        </div>
+        <div class="card">
+          <img src="media/ark.jpg" alt="Get On The Ark NFT artwork" />
+          <h3>Get On The Ark</h3>
+          <p>XRH retains the $ARK, and rewards are sent to the vault. Holding the NFTs receives rewards in ASC, GRIM, and RPR on a quarterly basis.</p>
+        </div>
+      </div>
+
+      <h2><span class="mono">//</span> Rewards</h2>
+      <div class="nft-highlight">
+        <h3>Daily $XRH extended through June 2032</h3>
+        <p>
+          The Honeycomb for Follow The White Rabbit NFT holders has been extended through June 2032,
+          or until the dedicated pool of 30 million $XRH is fully distributed, whichever occurs first.
+          Eligible participants may continue to receive daily rewards subject to the program’s terms,
+          available balance, and ongoing participation requirements.
+        </p>
+        <div class="btn-row" style="margin-top: 1.5rem;">
+          <a href="https://opulfi.io/opulgainz/honeycomb/68c1d5f1deb7b41bf69f0055" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Open Honeycomb</a>
+        </div>
+      </div>
+      <div class="nft-highlight">
+        <h3>Ongoing quarterly rewards</h3>
+        <p>
+          XRH retains the $ARK, with rewards directed to the vault. Holding the NFTs continues to receive
+          passive rewards in ASC, GRIM, and RPR on a quarterly basis. XRP is sent to the vault to continue
+          purchasing additional ARK. There are no promises or assurances regarding any other rewards or outcomes.
+        </p>
+      </div>
+
+      <div class="disclaimer-box">
+        <h3>Collection notes</h3>
+        <p>
+          This page is a community overview of the Follow The White Rabbit utility NFT collection.
+          It is not financial, legal, or tax advice. Token names appear only so holders can identify the public materials being discussed.
+        </p>
+        <p>
+          Minting, secondary sales, Honeycomb participation, and quarterly drops are subject to the programs’ terms,
+          available balances, and ongoing participation requirements. Always confirm details on the live collection page,
+          OpulX, and official community channels before acting.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <img src="https://xrhrabbithole.github.io/XRH-rabbit-hole/xrh-icon-256.png" alt="XRH" class="footer-logo" />
+    <p class="footer-title">XRH — The Rabbit Hole</p>
+    <div>
+      <a href="https://x.com/TheRabbitH0LZ" target="_blank" rel="noopener">X / Twitter</a>
+      <a href="https://t.me/+w4SHfsBqsfFlODdh" target="_blank" rel="noopener">Telegram</a>
+      <a href="https://xrpl.to/token/r9xu7pdBEx4DdiatMqAUFodgxaPkfFU1Zw-XRH" target="_blank" rel="noopener">Trade</a>
+    </div>
+    <p class="disclaimer">
+      This is a community website for the XRH meme token on the XRP Ledger. Not financial advice.
+      Cryptocurrency is highly risky. DYOR. The site is not affiliated with any official company and is provided for fun and information only.
+      Always verify contract addresses and use official community channels.
+    </p>
+  </footer>
+
+  <script>
+    // Live collection URL. Change this one line if the published address changes.
+    const COLLECTION_APP_URL = "https://autumn-onyx-hill-zephyr.grok.me/";
+
+    const toggle = document.getElementById('navToggle');
+    const links = document.getElementById('navLinks');
+    toggle.addEventListener('click', () => links.classList.toggle('open'));
+    links.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => links.classList.remove('open'));
+    });
+
+    (function wireCollectionButton() {
+      const btn = document.getElementById('collectionOpenBtn');
+      if (!btn) return;
+      const url = (COLLECTION_APP_URL || '').trim();
+      if (!url) return;
+      btn.href = url;
+    })();
+
+    const canvas = document.getElementById('matrix-bg');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFXRH$RABBIT';
+    const fontSize = 14;
+    let columns = Math.floor(canvas.width / fontSize);
+    let drops = Array(columns).fill(1);
+
+    function draw() {
+      ctx.fillStyle = 'rgba(5, 5, 5, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#00ff41';
+      ctx.font = fontSize + 'px monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(draw, 45);
+
+    window.addEventListener('resize', () => {
+      columns = Math.floor(canvas.width / fontSize);
+      drops = Array(columns).fill(1);
+    });
+  </script>
+</body>
+</html>
