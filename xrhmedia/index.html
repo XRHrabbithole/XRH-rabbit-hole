@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XRH Media — Primary-Source Digital &amp; Financial Reporting</title>
+  <meta name="description" content="XRH Media is an independent primary-source digital and financial reporting desk powered by ACG Terminal data." />
+  <link rel="canonical" href="https://xrhrabbithole.com/xrhmedia/" />
+  <meta name="theme-color" content="#090F1A" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://xrhrabbithole.com/xrhmedia/" />
+  <meta property="og:title" content="XRH Media — Primary-Source Digital &amp; Financial Reporting" />
+  <meta property="og:description" content="Independent digital and financial reporting desk. Data via ACG Terminal." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="XRH Media" />
+  <meta name="twitter:description" content="Independent primary-source digital and financial reporting desk." />
+  <link rel="icon" href="assets/xrh-mark-white-transparent.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/media.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="lockup" href="./" aria-label="XRH Media home">
+        <span class="lockup-mark">
+          <img src="assets/xrh-mark-dark-transparent.png" alt="XRH" width="978" height="313" />
+        </span>
+        <span class="lockup-bar" aria-hidden="true"></span>
+        <span class="lockup-media">MEDIA</span>
+      </a>
+      <nav class="nav" aria-label="XRH Media">
+        <a href="#production-stack">Production Stack</a>
+        <a href="#the-wire">The Wire</a>
+        <a href="#desks">Desks</a>
+        <a class="social-link" href="https://x.com/XRH_MEDIA" target="_blank" rel="noopener noreferrer">@XRH_MEDIA</a>
+        <a class="home-link" href="https://xrhrabbithole.com">xrhrabbithole.com</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="tapes" id="the-wire">
+    <div class="tape-toolbar wrap">
+      <a class="terminal-pill" href="https://acecapitalgroup.io/terminal/#overview" target="_blank" rel="noopener noreferrer">DATA VIA ACG TERMINAL</a>
+    </div>
+
+    <section class="tape" data-tape="news" aria-label="World news tape">
+      <div class="tape-pin">
+        <span class="tape-badge news">WORLD NEWS</span>
+        <span class="tape-attr" id="news-attr">NYT World · Open Current</span>
+      </div>
+      <div class="tape-viewport">
+        <div class="tape-track" id="news-track">
+          <div class="tape-status">Loading world headlines…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tape" data-tape="stocks" aria-label="Markets and stocks tape">
+      <div class="tape-pin">
+        <span class="tape-badge stocks">MARKETS / STOCKS</span>
+        <span class="tape-attr" id="stocks-attr">Delayed · as-of — CT</span>
+      </div>
+      <div class="tape-viewport">
+        <div class="tape-track" id="stocks-track">
+          <div class="tape-status">Loading market quotes…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tape" data-tape="crypto" aria-label="XRPL crypto tape">
+      <div class="tape-pin">
+        <span class="tape-badge crypto">XRPL CRYPTO</span>
+        <span class="tape-attr" id="crypto-attr">XRP/USD · top 250 by market cap</span>
+      </div>
+      <div class="tape-viewport">
+        <div class="tape-track" id="crypto-track">
+          <div class="tape-status">Loading XRPL tokens…</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap">
+        <p class="kicker">Independent digital desk · Data via ACG Terminal</p>
+        <h1>Primary-source reporting from the ledger, the filings, and the wire.</h1>
+        <p class="dek">
+          <strong>XRH Media</strong> is an independent primary-source digital and financial reporting desk.
+          Stories are verified against official records, packaged for studio and social, and powered by
+          <strong>ACG Terminal</strong> market data.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://acecapitalgroup.io/terminal/#overview" target="_blank" rel="noopener noreferrer">Open ACG Terminal</a>
+          <a class="btn btn-secondary" href="#production-stack">Explore the Production Stack</a>
+        </div>
+        <div class="hero-meta">
+          <span>XRPL ledger and AMM activity</span>
+          <span>SEC EDGAR and macro wires</span>
+          <span>XRPL Weekly desk</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="production-stack">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Broadcast production stack</p>
+            <h2>Five stages from intake to air.</h2>
+            <p>A scannable newsroom engine: terminal data in, verified scripts through, branded clips and live scenes out, then one story across every desk.</p>
+          </div>
+        </div>
+
+        <div class="pipeline" role="tablist" aria-label="Production stages">
+          <button class="pipe-step" type="button" role="tab" data-stage="1" aria-selected="true">
+            <span class="num">01</span>
+            <span class="label">Data &amp; Wire Intake</span>
+          </button>
+          <button class="pipe-step" type="button" role="tab" data-stage="2" aria-selected="false">
+            <span class="num">02</span>
+            <span class="label">Notion Newsroom OS</span>
+          </button>
+          <button class="pipe-step" type="button" role="tab" data-stage="3" aria-selected="false">
+            <span class="num">03</span>
+            <span class="label">Remotion Video Engine</span>
+          </button>
+          <button class="pipe-step" type="button" role="tab" data-stage="4" aria-selected="false">
+            <span class="num">04</span>
+            <span class="label">OBS Live Studio</span>
+          </button>
+          <button class="pipe-step" type="button" role="tab" data-stage="5" aria-selected="false">
+            <span class="num">05</span>
+            <span class="label">Distribution &amp; RSS</span>
+          </button>
+        </div>
+
+        <div class="stack-grid">
+          <article class="stack-card is-active" data-stage="1">
+            <header>
+              <h3>Data &amp; Wire Intake (ACG Terminal)</h3>
+              <span class="stage-tag">STAGE 01</span>
+            </header>
+            <p>Official central-bank wires, SEC EDGAR filings, macro indicators, and live XRPL ledger flows land here first. Every package starts with a primary source, tagged Data via ACG Terminal.</p>
+            <div class="chip-row">
+              <span class="chip cyan">Central-bank wires</span>
+              <span class="chip cyan">SEC EDGAR</span>
+              <span class="chip cyan">Macro indicators</span>
+              <span class="chip cyan">XRPL ledger flows</span>
+              <span class="chip">Data via ACG Terminal</span>
+            </div>
+          </article>
+
+          <article class="stack-card" data-stage="2">
+            <header>
+              <h3>Notion Newsroom OS</h3>
+              <span class="stage-tag">STAGE 02</span>
+            </header>
+            <p>A shared editorial pipeline keeps verification, scripting, and disclosure in one place before anything is rendered or published.</p>
+            <div class="flow" aria-label="Editorial pipeline">
+              <span class="chip">Lead</span><span class="arrow">→</span>
+              <span class="chip">Verified</span><span class="arrow">→</span>
+              <span class="chip">Scripted</span><span class="arrow">→</span>
+              <span class="chip">Rendered</span><span class="arrow">→</span>
+              <span class="chip">Published</span>
+            </div>
+            <div class="chip-row" style="margin-top:12px">
+              <span class="chip red">Primary-source verification</span>
+              <span class="chip red">Holdings &amp; sponsor disclosure</span>
+            </div>
+          </article>
+
+          <article class="stack-card" data-stage="3">
+            <header>
+              <h3>Automated Video Engine (Remotion)</h3>
+              <span class="stage-tag">STAGE 03</span>
+            </header>
+            <p>Script-to-video rendering produces branded XRH Media clips with lower-thirds, tickers, and captions for both landscape and vertical platforms.</p>
+            <div class="chip-row">
+              <span class="chip">16:9 YouTube / X</span>
+              <span class="chip">9:16 TikTok / Shorts / Reels</span>
+              <span class="chip cyan">Lower-thirds</span>
+              <span class="chip cyan">Tickers</span>
+              <span class="chip cyan">Captions</span>
+            </div>
+          </article>
+
+          <article class="stack-card" data-stage="4">
+            <header>
+              <h3>OBS Live &amp; Recording Studio</h3>
+              <span class="stage-tag">STAGE 04</span>
+            </header>
+            <p>Ready-to-run broadcast scenes let the desk go live or record studio-grade shows without rebuilding the set for each hit.</p>
+            <div class="chip-row">
+              <span class="chip">Main Desk + ACG Terminal</span>
+              <span class="chip red">Breaking Desk</span>
+              <span class="chip">XRH × BOX Media Spotlight</span>
+            </div>
+          </article>
+
+          <article class="stack-card" data-stage="5">
+            <header>
+              <h3>Multi-Platform Distribution &amp; RSS</h3>
+              <span class="stage-tag">STAGE 05</span>
+            </header>
+            <p>One verified story is packaged for X, YouTube, TikTok, XRPL Weekly, and a live RSS feed back into ACG Terminal.</p>
+            <div class="chip-row">
+              <span class="chip">X</span>
+              <span class="chip">YouTube</span>
+              <span class="chip">TikTok</span>
+              <span class="chip">XRPL Weekly</span>
+              <span class="chip cyan">RSS → ACG Terminal</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section desks" id="desks">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Desk architecture</p>
+            <h2>One operating desk. Three public marks.</h2>
+            <p>XRH Media runs the newsroom and publishes reporting and video. XRH × BOX Media covers co-branded QFS ecosystem spotlights.</p>
+          </div>
+        </div>
+        <div class="desk-grid">
+          <article class="desk-card">
+            <div class="desk-lockup">
+              <img src="assets/xrh-mark-white-transparent.png" alt="" width="978" height="313" />
+              <span class="desk-name">MEDIA</span>
+            </div>
+            <span class="desk-role">PARENT OPERATING DESK</span>
+            <p>The newsroom, standards, production stack, and wire intake for the XRH Media operation.</p>
+          </article>
+          <article class="desk-card">
+            <div class="desk-lockup">
+              <img src="assets/xrh-mark-white-transparent.png" alt="" width="978" height="313" />
+              <span class="desk-name">REPORTING</span>
+            </div>
+            <span class="desk-role">PUBLIC REPORTING &amp; VIDEO</span>
+            <p>On-air packages, clips, and published stories for audiences on X, YouTube, TikTok, and XRPL Weekly.</p>
+          </article>
+          <article class="desk-card">
+            <div class="desk-lockup">
+              <img src="assets/xrh-mark-white-transparent.png" alt="" width="978" height="313" />
+              <span class="desk-name">× BOX MEDIA</span>
+            </div>
+            <span class="desk-role">CO-BRANDED QFS SPOTLIGHTS</span>
+            <p>Joint ecosystem segments produced with BOX Media, labeled clearly as co-branded coverage.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section standards" id="standards">
+      <div class="wrap">
+        <div class="standards-panel">
+          <p class="eyebrow">Editorial standards &amp; disclosure</p>
+          <h2>How the desk reports.</h2>
+          <div class="standards-grid">
+            <div>
+              <h3>Primary-source verification</h3>
+              <p>Claims are checked against official wires, filings, ledger data, and named documents before publication.</p>
+            </div>
+            <div>
+              <h3>Educational and informational only</h3>
+              <p>XRH Media reporting is for information and education. It is not financial, investment, legal, or tax advice.</p>
+            </div>
+            <div>
+              <h3>Open holdings disclosure</h3>
+              <p>The publisher may hold some of the tokens shown on this page, including XRH and RPR. Relevant holdings are disclosed here and with coverage when they could reasonably affect a story.</p>
+            </div>
+            <div>
+              <h3>Sponsorship disclosure</h3>
+              <p>Sponsored segments, co-branded spotlights, and paid relationships are labeled in the package and on air.</p>
+            </div>
+            <div>
+              <h3>Third-party market data</h3>
+              <p>Market data is provided by third-party sources and may be delayed. Figures on the tapes are informational only.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-lockup">
+        <img src="assets/xrh-mark-white-transparent.png" alt="" width="978" height="313" />
+        <span>XRH MEDIA · Independent digital desk</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://x.com/XRH_MEDIA" target="_blank" rel="noopener noreferrer">@XRH_MEDIA</a>
+        <a href="https://xrhrabbithole.com">xrhrabbithole.com</a>
+      </div>
+    </div>
+    <div class="wrap footer-disclaimer">
+      Not financial advice. The publisher may hold some of the tokens shown, including XRH and RPR. Market data is provided by third-party sources and may be delayed. Content is for informational purposes only.
+    </div>
+  </footer>
+
+  <script src="assets/media.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+name: Update XRH Media stocks tape
+
+on:
+  schedule:
+    # Every 30 minutes, 14:00–21:30 UTC on weekdays. The script skips outside
+    # US cash-market hours (09:30–16:00 America/New_York).
+    - cron: "0,30 14-21 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-stocks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch delayed quotes
+        run: python3 xrhmedia/scripts/fetch_stocks.py ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
+
+      - name: Commit stocks.json when quotes changed
+        run: |
+          if git diff --quiet -- xrhmedia/data/stocks.json; then
+            echo "No quote changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add xrhmedia/data/stocks.json
+          git commit -m "Update delayed XRH Media stocks tape"
+          git push
