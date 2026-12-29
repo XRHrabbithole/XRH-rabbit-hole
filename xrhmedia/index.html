@@ -23,41 +23,65 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <div class="chrome">
-    <header class="site-header">
-      <div class="wrap header-inner">
-        <a class="lockup" href="./" aria-label="XRH Media home">
-          <span class="lockup-mark">
-            <img src="assets/xrh-mark-dark-transparent.png" alt="XRH" width="978" height="313" />
-          </span>
-          <span class="lockup-bar" aria-hidden="true"></span>
-          <span class="lockup-media">MEDIA</span>
-        </a>
-        <nav class="nav" aria-label="XRH Media">
-          <a href="#production-stack">Production Stack</a>
-          <a href="#the-wire">The Wire</a>
-          <a href="#desks">Desks</a>
-          <a class="home-link" href="https://xrhrabbithole.com">xrhrabbithole.com</a>
-        </nav>
-      </div>
-    </header>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="lockup" href="./" aria-label="XRH Media home">
+        <span class="lockup-mark">
+          <img src="assets/xrh-mark-dark-transparent.png" alt="XRH" width="978" height="313" />
+        </span>
+        <span class="lockup-bar" aria-hidden="true"></span>
+        <span class="lockup-media">MEDIA</span>
+      </a>
+      <nav class="nav" aria-label="XRH Media">
+        <a href="#production-stack">Production Stack</a>
+        <a href="#the-wire">The Wire</a>
+        <a href="#desks">Desks</a>
+        <a class="social-link" href="https://x.com/XRH_MEDIA" target="_blank" rel="noopener noreferrer">@XRH_MEDIA</a>
+        <a class="home-link" href="https://xrhrabbithole.com">xrhrabbithole.com</a>
+      </nav>
+    </div>
+  </header>
 
-    <div class="wire" id="the-wire" role="region" aria-label="Live wire">
-      <div class="wire-pin">
-        <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>LIVE WIRE</span>
-        <span class="sample-chip">SAMPLE</span>
-        <a class="terminal-pill" href="https://acecapitalgroup.io/terminal/#overview" target="_blank" rel="noopener noreferrer">DATA VIA ACG TERMINAL</a>
+  <div class="tapes" id="the-wire">
+    <div class="tape-toolbar wrap">
+      <a class="terminal-pill" href="https://acecapitalgroup.io/terminal/#overview" target="_blank" rel="noopener noreferrer">DATA VIA ACG TERMINAL</a>
+    </div>
+
+    <section class="tape" data-tape="news" aria-label="World news tape">
+      <div class="tape-pin">
+        <span class="tape-badge news">WORLD NEWS</span>
+        <span class="tape-attr" id="news-attr">NYT World · Open Current</span>
       </div>
-      <div class="wire-viewport">
-        <div class="wire-track" id="wire-track">
-          <noscript>
-            <div class="wire-group">
-              <span class="wire-item"><span class="desk">XRPL</span><span class="sep">/</span><span>SAMPLE — AMM pools rebalance XRP/RLUSD as ledger close times hold steady</span></span>
-            </div>
-          </noscript>
+      <div class="tape-viewport">
+        <div class="tape-track" id="news-track">
+          <div class="tape-status">Loading world headlines…</div>
         </div>
       </div>
-    </div>
+    </section>
+
+    <section class="tape" data-tape="stocks" aria-label="Markets and stocks tape">
+      <div class="tape-pin">
+        <span class="tape-badge stocks">MARKETS / STOCKS</span>
+        <span class="tape-attr" id="stocks-attr">Delayed · as-of — CT</span>
+      </div>
+      <div class="tape-viewport">
+        <div class="tape-track" id="stocks-track">
+          <div class="tape-status">Loading market quotes…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tape" data-tape="crypto" aria-label="XRPL crypto tape">
+      <div class="tape-pin">
+        <span class="tape-badge crypto">XRPL CRYPTO</span>
+        <span class="tape-attr" id="crypto-attr">XRP/USD · top 250 by market cap</span>
+      </div>
+      <div class="tape-viewport">
+        <div class="tape-track" id="crypto-track">
+          <div class="tape-status">Loading XRPL tokens…</div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <main id="main">
@@ -155,7 +179,7 @@
               <h3>Automated Video Engine (Remotion)</h3>
               <span class="stage-tag">STAGE 03</span>
             </header>
-            <p>Script-to-video rendering produces branded XRH NEWS clips with lower-thirds, tickers, and captions for both landscape and vertical platforms.</p>
+            <p>Script-to-video rendering produces branded XRH Media clips with lower-thirds, tickers, and captions for both landscape and vertical platforms.</p>
             <div class="chip-row">
               <span class="chip">16:9 YouTube / X</span>
               <span class="chip">9:16 TikTok / Shorts / Reels</span>
@@ -200,9 +224,9 @@
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Sub-brand architecture</p>
+            <p class="eyebrow">Desk architecture</p>
             <h2>One operating desk. Three public marks.</h2>
-            <p>XRH Media runs the newsroom. XRH News is the public reporting and video brand. XRH × BOX Media covers co-branded QFS ecosystem spotlights.</p>
+            <p>XRH Media runs the newsroom and publishes reporting and video. XRH × BOX Media covers co-branded QFS ecosystem spotlights.</p>
           </div>
         </div>
         <div class="desk-grid">
@@ -217,7 +241,7 @@
           <article class="desk-card">
             <div class="desk-lockup">
               <img src="assets/xrh-mark-white-transparent.png" alt="" width="978" height="313" />
-              <span class="desk-name">NEWS</span>
+              <span class="desk-name">REPORTING</span>
             </div>
             <span class="desk-role">PUBLIC REPORTING &amp; VIDEO</span>
             <p>On-air packages, clips, and published stories for audiences on X, YouTube, TikTok, and XRPL Weekly.</p>
@@ -250,11 +274,15 @@
             </div>
             <div>
               <h3>Open holdings disclosure</h3>
-              <p>Relevant holdings that could reasonably affect coverage are disclosed with the story or on this standards desk.</p>
+              <p>The publisher may hold some of the tokens shown on this page, including XRH and RPR. Relevant holdings are disclosed here and with coverage when they could reasonably affect a story.</p>
             </div>
             <div>
               <h3>Sponsorship disclosure</h3>
               <p>Sponsored segments, co-branded spotlights, and paid relationships are labeled in the package and on air.</p>
+            </div>
+            <div>
+              <h3>Third-party market data</h3>
+              <p>Market data is provided by third-party sources and may be delayed. Figures on the tapes are informational only.</p>
             </div>
           </div>
         </div>
@@ -268,10 +296,13 @@
         <img src="assets/xrh-mark-white-transparent.png" alt="" width="978" height="313" />
         <span>XRH MEDIA · Independent digital desk</span>
       </div>
-      <div>
-        Sample wire headlines until the live ACE feed is connected.
+      <div class="footer-links">
+        <a href="https://x.com/XRH_MEDIA" target="_blank" rel="noopener noreferrer">@XRH_MEDIA</a>
         <a href="https://xrhrabbithole.com">xrhrabbithole.com</a>
       </div>
+    </div>
+    <div class="wrap footer-disclaimer">
+      Not financial advice. The publisher may hold some of the tokens shown, including XRH and RPR. Market data is provided by third-party sources and may be delayed. Content is for informational purposes only.
     </div>
   </footer>
 

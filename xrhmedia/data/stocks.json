@@ -1,0 +1,80 @@
+{
+  "source": "Yahoo Finance chart API",
+  "delayed": true,
+  "asOf": "2026-12-28 16:15 CT",
+  "asOfUnix": 1798496159,
+  "updatedAt": "2026-12-29 00:35 CT",
+  "quotes": [
+    {
+      "symbol": "^GSPC",
+      "price": 7418.97,
+      "changePercent": -0.161,
+      "asOf": 1798493812,
+      "label": "S&P 500"
+    },
+    {
+      "symbol": "^IXIC",
+      "price": 25090.63,
+      "changePercent": -0.383,
+      "asOf": 1798496159,
+      "label": "Nasdaq"
+    },
+    {
+      "symbol": "^DJI",
+      "price": 50481.92,
+      "changePercent": -0.113,
+      "asOf": 1798493815,
+      "label": "Dow"
+    },
+    {
+      "symbol": "AAPL",
+      "price": 343.76,
+      "changePercent": -0.553,
+      "asOf": 1798491601,
+      "label": "AAPL"
+    },
+    {
+      "symbol": "MSFT",
+      "price": 463.73,
+      "changePercent": -0.621,
+      "asOf": 1798491601,
+      "label": "MSFT"
+    },
+    {
+      "symbol": "NVDA",
+      "price": 141.85,
+      "changePercent": 0.014,
+      "asOf": 1798491600,
+      "label": "NVDA"
+    },
+    {
+      "symbol": "TSLA",
+      "price": 385.83,
+      "changePercent": -1.954,
+      "asOf": 1798491600,
+      "label": "TSLA"
+    },
+    {
+      "symbol": "AMZN",
+      "price": 274.04,
+      "changePercent": -0.062,
+      "asOf": 1798491600,
+      "label": "AMZN"
+    },
+    {
+      "symbol": "GOOGL",
+      "price": 290.16,
+      "changePercent": -0.939,
+      "asOf": 1798491601,
+      "label": "GOOGL"
+    },
+    {
+      "symbol": "META",
+      "price": 729.11,
+      "changePercent": -1.056,
+      "asOf": 1798491601,
+      "label": "META"
+    }
+  ],
+  "errors": []
+}
