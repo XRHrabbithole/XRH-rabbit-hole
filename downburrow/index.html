@@ -307,12 +307,30 @@ canvas {
   filter: drop-shadow(0 8px 18px rgba(0,0,0,0.75)) drop-shadow(0 0 22px rgba(46,196,196,0.35));
   margin-bottom: 4px;
 }
-.start-pip {
+.start-pip-wrap {
+  position: relative;
   width: 126px;
-  height: auto;
   margin: 8px 0 10px;
   filter: drop-shadow(0 8px 16px rgba(0,0,0,0.7));
   animation: pipBob 2.4s ease-in-out infinite;
+  overflow: visible;
+}
+.start-pip {
+  width: 126px;
+  height: auto;
+  display: block;
+  margin: 0;
+}
+.start-pip-watch {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.start-pip-wrap .start-pip,
+.start-pip-wrap .start-pip-watch {
+  transform-origin: 50% 100%;
 }
 @keyframes pipBob {
   0%, 100% { transform: translateY(0px); }
@@ -470,7 +488,10 @@ canvas {
   <div class="overlay" id="start-screen">
     <img class="start-logo" src="assets/logo.png" alt="DOWNBURROW">
     <div class="tagline">Dig deeper. Find Opalvale.</div>
-    <img class="start-pip" src="assets/pip-front.png" alt="Pip the rabbit miner">
+    <div class="start-pip-wrap" id="start-pip-wrap">
+      <img class="start-pip" id="start-pip-front" src="assets/pip-front.png" alt="Pip the rabbit miner">
+      <img class="start-pip start-pip-watch" id="start-pip-watch" src="assets/pip-watch.png" alt="">
+    </div>
     <button class="btn" id="start-btn">Tap to Dig</button>
     <a class="link" href="https://xrhrabbithole.com/">← Back to XRH The Rabbit Hole</a>
   </div>
@@ -525,6 +546,7 @@ const IMG_LIST = {
   pipFront: 'assets/pip-front.png',
   pipDig: 'assets/pip-dig.png',
   pipCheer: 'assets/pip-cheer.png',
+  pipWatch: 'assets/pip-watch.png',
   imp: 'assets/soot-imp.png'
 };
 const GEM_IMGS = [];
@@ -1958,23 +1980,33 @@ function drawSootCloud(px, py, now, seed) {
 
 function drawPip(now) {
   if (pip.state !== 'idle' && now > pip.timer) pip.state = 'idle';
+  const watching = idleWatch.active && pip.state === 'idle' && IMG.pipWatch && IMG.pipWatch.complete && IMG.pipWatch.naturalWidth > 0;
   const im = pip.state === 'cheer' ? IMG.pipCheer : (pip.state === 'dig' ? IMG.pipDig : IMG.pipFront);
   if (!im || !im.complete || im.naturalWidth === 0) return;
 
   const bob = Math.sin(now * 0.0035) * 3.5;
   const hop = pip.state === 'cheer' ? -Math.abs(Math.sin(now * 0.011)) * 12 : 0;
-  const rot = pip.swing > 0.02 ? Math.sin(pip.swing * Math.PI) * 0.16 : 0;
+  let rot = pip.swing > 0.02 ? Math.sin(pip.swing * Math.PI) * 0.16 : 0;
   pip.swing *= 0.88;
+  const pose = watching ? idleWatchPose(now) : null;
+  if (pose) rot += pose.rot;
 
   const targetH = pip.h || 72;
-  const targetW = targetH * (im.naturalWidth / im.naturalHeight);
+  const lift = pose ? pose.lift * targetH : 0;
 
   ctx.save();
-  ctx.translate(pip.x, (pip.feet != null ? pip.feet : pip.y + targetH / 2) + bob + hop);
+  ctx.translate(pip.x, (pip.feet != null ? pip.feet : pip.y + targetH / 2) + bob + hop - lift);
   ctx.rotate(rot);
   ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
   ctx.shadowBlur = 10;
+  const targetW = targetH * (im.naturalWidth / im.naturalHeight);
   ctx.drawImage(im, -targetW / 2, -targetH, targetW, targetH);
+  if (pose && pose.mix > 0.01) {
+    const ww = targetH * (IMG.pipWatch.naturalWidth / IMG.pipWatch.naturalHeight);
+    ctx.globalAlpha = pose.mix;
+    ctx.drawImage(IMG.pipWatch, -ww / 2, -targetH, ww, targetH);
+    ctx.globalAlpha = 1;
+  }
   ctx.restore();
 }
 
@@ -2199,6 +2231,8 @@ function loop(now) {
     screenShake = 0;
   }
 
+  updateIdleWatch(now);
+
   drawBackground(now);
   if (gameStarted) {
     drawBoard(now);
@@ -2218,6 +2252,129 @@ function loop(now) {
     hintPair = null;
   }
 }
+
+
+// ===================== IDLE WATCH CHECK =====================
+// After 4s with no input, Pip pulls out a gold pocket watch, glances at it,
+// gives a small impatient tilt / foot tap, and puts it away. Repeats every ~7s.
+const idleWatch = {
+  lastInput: performance.now(),
+  active: false,
+  start: 0,
+  nextAt: 0,
+  ticked: false,
+  DUR: 2200
+};
+
+function overlayOpen(id) {
+  const el = document.getElementById(id);
+  return el && !el.classList.contains('hidden');
+}
+
+function idleWatchAllowed() {
+  if (document.hidden) return false;
+  if (overlayOpen('complete-screen') || overlayOpen('out-screen') || overlayOpen('pause-screen')) return false;
+  if (!gameStarted) return overlayOpen('start-screen');
+  if (paused || animating || transitioning) return false;
+  if (pip.state && pip.state !== 'idle') return false;
+  const banner = document.getElementById('stage-banner');
+  if (banner && banner.classList.contains('show')) return false;
+  return true;
+}
+
+function resetIdleWatch() {
+  idleWatch.lastInput = performance.now();
+  idleWatch.active = false;
+  idleWatch.nextAt = 0;
+  idleWatch.ticked = false;
+  applyStartWatch(0, 0, 0);
+}
+
+function idleWatchPose(now) {
+  if (!idleWatch.active) return { mix: 0, rot: 0, lift: 0 };
+  const t = (now - idleWatch.start) / 1000;
+  const ease = (u) => u < 0 ? 0 : u > 1 ? 1 : u * u * (3 - 2 * u);
+  let mix = 0;
+  if (t < 0.42) mix = ease(t / 0.42);
+  else if (t < 1.62) mix = 1;
+  else if (t < 2.15) mix = 1 - ease((t - 1.62) / 0.53);
+  else mix = 0;
+  let rot = 0;
+  let lift = 0.012 * mix;
+  if (t > 0.45 && t < 1.6) {
+    const u = t - 0.45;
+    rot = 0.045 * mix + Math.sin(u * 7.2) * 0.028 * mix;
+    if (u > 0.55) lift += Math.abs(Math.sin((u - 0.55) * 9.5)) * 0.018 * mix;
+  }
+  return { mix, rot, lift };
+}
+
+function applyStartWatch(mix, rot, lift) {
+  const front = document.getElementById('start-pip-front');
+  const watch = document.getElementById('start-pip-watch');
+  if (!front || !watch) return;
+  watch.style.opacity = String(mix);
+  front.style.opacity = String(1 - mix * 0.15);
+  const tf = 'rotate(' + (rot * 180 / Math.PI).toFixed(2) + 'deg) translateY(' + (-lift * 126).toFixed(2) + 'px)';
+  front.style.transform = tf;
+  watch.style.transform = tf;
+}
+
+function playWatchTick() {
+  if (!soundOn || muted || !audioCtx) return;
+  const t0 = audioCtx.currentTime;
+  for (let i = 0; i < 2; i++) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(i === 0 ? 1680 : 1420, t0 + i * 0.28);
+    g.gain.setValueAtTime(0.0001, t0 + i * 0.28);
+    g.gain.exponentialRampToValueAtTime(0.045, t0 + i * 0.28 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.28 + 0.07);
+    o.connect(g);
+    g.connect(sfxGain);
+    o.start(t0 + i * 0.28);
+    o.stop(t0 + i * 0.28 + 0.08);
+  }
+}
+
+function updateIdleWatch(now) {
+  if (!idleWatchAllowed()) {
+    if (idleWatch.active) {
+      idleWatch.active = false;
+      applyStartWatch(0, 0, 0);
+    }
+    if (gameStarted && (animating || transitioning || paused)) idleWatch.lastInput = now;
+    return;
+  }
+  if (idleWatch.active) {
+    const t = (now - idleWatch.start) / 1000;
+    if (t >= idleWatch.DUR / 1000) {
+      idleWatch.active = false;
+      idleWatch.nextAt = idleWatch.start + 6500 + Math.random() * 1500;
+      applyStartWatch(0, 0, 0);
+      return;
+    }
+    const pose = idleWatchPose(now);
+    if (!gameStarted) applyStartWatch(pose.mix, pose.rot, pose.lift);
+    if (!idleWatch.ticked && t > 0.7) {
+      idleWatch.ticked = true;
+      playWatchTick();
+    }
+    return;
+  }
+  const idleFor = now - idleWatch.lastInput;
+  const due = idleWatch.nextAt ? now >= idleWatch.nextAt : idleFor >= 4000;
+  if (due && idleFor >= 4000) {
+    idleWatch.active = true;
+    idleWatch.start = now;
+    idleWatch.ticked = false;
+  }
+}
+
+['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(ev => {
+  window.addEventListener(ev, resetIdleWatch, { passive: true, capture: true });
+});
 
 // ===================== INPUT =====================
 let pointerStart = null;
