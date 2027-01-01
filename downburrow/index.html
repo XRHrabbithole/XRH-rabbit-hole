@@ -426,6 +426,120 @@ canvas {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
 }
+
+#cavern-card-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: rgba(5, 10, 20, 0.66);
+  touch-action: none;
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+#cavern-card-overlay.hidden { display: none; }
+#cavern-card-overlay.fading { opacity: 0; }
+#cavern-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 24px 22px 22px;
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  background: var(--navy);
+  color: var(--cream);
+  text-align: center;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.7), 0 0 28px rgba(46,196,196,0.22), inset 0 0 0 4px rgba(90,58,34,0.45);
+  animation: cavernCardIn 0.2s ease-out;
+}
+@keyframes cavernCardIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+#cavern-card h2 {
+  color: var(--gold);
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-shadow: 0 3px 0 var(--brown);
+  margin-bottom: 20px;
+}
+#cavern-card ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  text-align: left;
+}
+#cavern-card li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--cream);
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+#cavern-card .cavern-icon {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#cavern-card .cavern-icon canvas {
+  width: 46px;
+  height: 46px;
+}
+.imp-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #6B472B, #472C18);
+  padding: 4px;
+}
+#cavern-card .imp-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cavern-dismiss {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(232,176,74,0.3);
+  color: var(--navy);
+  display: flex;
+  justify-content: center;
+}
+.cavern-dismiss span {
+  display: inline-block;
+  min-width: 200px;
+  padding: 11px 24px;
+  border-radius: 999px;
+  border: 2px solid #FFF0C4;
+  background: linear-gradient(180deg, #F6C866 0%, #E8B04A 55%, #C98921 100%);
+  box-shadow: 0 4px 0 var(--brown);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--navy);
+}
+@media (max-height: 700px) {
+  #cavern-card { padding: 20px 18px 18px; }
+  #cavern-card h2 { font-size: 23px; margin-bottom: 16px; }
+  #cavern-card ul { gap: 12px; }
+  #cavern-card li { font-size: 15px; gap: 12px; }
+  #cavern-card .cavern-icon { flex-basis: 42px; width: 42px; height: 42px; }
+  #cavern-card .cavern-icon canvas { width: 42px; height: 42px; }
+  .imp-icon { width: 42px; height: 42px; padding: 3px; }
+  .cavern-dismiss { margin-top: 16px; padding-top: 14px; }
+  .cavern-dismiss span { padding: 9px 22px; font-size: 15px; }
+}
 </style>
 </head>
 <body>
@@ -512,6 +626,18 @@ canvas {
   </div>
 </div>
 
+<div id="cavern-card-overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="cavern-card-title">
+  <div id="cavern-card">
+    <h2 id="cavern-card-title">Stage 3: The Cavern</h2>
+    <ul>
+      <li><span class="cavern-icon"><span class="imp-icon"><img src="assets/soot-imp.png" alt="Soot Imp"></span></span><span>Free the 2 Soot Imps by matching right next to them.</span></li>
+      <li><span class="cavern-icon"><canvas id="cavern-soot-icon" width="138" height="138" aria-label="Soot tile"></canvas></span><span>Clear every soot tile. Miss a turn and the soot spreads!</span></li>
+      <li><span class="cavern-icon"><canvas id="cavern-opal-icon" width="138" height="138" aria-label="Opal"></canvas></span><span>Dig out the opal at the bottom.</span></li>
+    </ul>
+    <div class="cavern-dismiss"><span>Tap anywhere to dig</span></div>
+  </div>
+</div>
+
 <script>
 // ===================== CONFIG & ASSETS =====================
 const COLS = 8, ROWS = 8;
@@ -520,7 +646,7 @@ const CAVE = '#0F1B2D', GOLD = '#E8B04A', BROWN = '#5A3A22', TEAL = '#2EC4C4', P
 const STAGE_NAMES = ['', 'Topsoil', 'Bedrock', 'Cavern'];
 
 const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d');
 let dpr = 1, W = 0, H = 0, boardX = 0, boardY = 0, tile = 0;
 
 const IMG = {};
@@ -1023,6 +1149,7 @@ async function processMatches(matches, cascade = 0, pivot = null) {
 }
 
 async function finishTurn() {
+  if (cavernBlocked()) return;
   updateGoals();
   if (stage === 3 && !sootClearedThisTurn && goals.sootLeft > 0) {
     spreadSootOneTile();
@@ -1038,6 +1165,7 @@ async function finishTurn() {
 }
 
 function spreadSootOneTile() {
+  if (cavernBlocked()) return;
   const cands = [];
   const seen = new Set();
   for (let y = 0; y < ROWS; y++) {
@@ -1296,7 +1424,7 @@ async function doCombo(x1, y1, t1, x2, y2, t2) {
 
 // ===================== SWAP & BOOSTER BAR =====================
 async function swap(x1, y1, x2, y2) {
-  if (animating || transitioning || paused) return;
+  if (animating || transitioning || paused || cavernBlocked()) return;
   const a = board[y1][x1], b = board[y2][x2];
   if (a.gem == null || b.gem == null) return;
 
@@ -1366,7 +1494,7 @@ async function swap(x1, y1, x2, y2) {
 }
 
 async function useBooster(type, x, y) {
-  if (boosters[type] <= 0 || animating || transitioning || paused) return;
+  if (boosters[type] <= 0 || animating || transitioning || paused || cavernBlocked()) return;
   boosters[type]--;
   updateBoosterUI();
   targeting = null;
@@ -1405,9 +1533,153 @@ async function useBooster(type, x, y) {
   await finishTurn();
 }
 
+// ===================== STAGE 3 HOW-TO CARD =====================
+// Shown once each time Stage 3 begins, after the dig transition. The overlay covers
+// the whole screen so the dismissing tap can never reach the board underneath.
+const cavernCard = { active: false, fading: false, shownThisEntry: false, pressed: false, timer: 0, ghostUntil: 0 };
+
+function cavernBlocked() { return cavernCard.active; }
+
+function drawCavernIcons() {
+  const main = ctx, oldTile = tile;
+  try {
+    for (const kind of ['soot', 'opal']) {
+      const c = document.getElementById('cavern-' + kind + '-icon');
+      ctx = c.getContext('2d');
+      tile = 46;
+      ctx.setTransform(3, 0, 0, 3, 0, 0);
+      ctx.clearRect(0, 0, 46, 46);
+      const g = ctx.createLinearGradient(0, 0, 0, 46);
+      g.addColorStop(0, '#6B472B');
+      g.addColorStop(1, '#472C18');
+      ctx.fillStyle = g;
+      roundRect(1, 1, 44, 44, 7);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,230,190,0.18)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      if (kind === 'soot') {
+        drawGem(0, 0, 0, null, 1, 1, 0, 0, 0);
+        drawSootCloud(0, 0, 0, 0);
+      } else {
+        drawObstacle(0, 0, { obstacle: 'opal' }, Math.PI * 2 / 0.005);
+      }
+    }
+  } finally {
+    ctx = main;
+    tile = oldTile;
+  }
+}
+
+// Prefer placing the card above Pip so his whole character stays visible.
+function positionCavernCard() {
+  const overlay = document.getElementById('cavern-card-overlay');
+  const card = document.getElementById('cavern-card');
+  card.style.transform = '';
+  overlay.style.justifyContent = 'center';
+  overlay.style.alignItems = 'center';
+  overlay.style.paddingTop = '';
+  const rect = canvas.getBoundingClientRect();
+  const pipTop = rect.top + (pip.feet != null ? pip.feet : H) - (pip.h || 72) - 10;
+  const ch = card.offsetHeight;
+  const centeredTop = (window.innerHeight - ch) / 2;
+  if (centeredTop + ch > pipTop && pipTop - ch >= 16) {
+    overlay.style.alignItems = 'flex-start';
+    overlay.style.paddingTop = Math.max(16, Math.min(centeredTop, pipTop - ch)) + 'px';
+  }
+}
+
+function showCavernCard() {
+  if (cavernCard.shownThisEntry) return;
+  cavernCard.shownThisEntry = true;
+  clearTimeout(cavernCard.timer);
+  cavernCard.active = true;
+  cavernCard.fading = false;
+  cavernCard.pressed = false;
+  selected = null; tapSelected = null; pointerStart = null;
+  targeting = null;
+  document.querySelectorAll('.boost-btn').forEach(b => b.classList.remove('targeting'));
+  hintTimer = 0; hintPair = null;
+  callouts.length = 0; calloutGhosts.length = 0;
+  floatingTexts.length = 0; secondaryGhosts.length = 0;
+  resetIdleWatch();
+  drawCavernIcons();
+  const overlay = document.getElementById('cavern-card-overlay');
+  overlay.classList.remove('hidden', 'fading');
+  positionCavernCard();
+}
+
+function finishCavernCard() {
+  const overlay = document.getElementById('cavern-card-overlay');
+  overlay.classList.add('hidden');
+  overlay.classList.remove('fading');
+  cavernCard.active = false;
+  cavernCard.fading = false;
+  cavernCard.pressed = false;
+  cavernCard.ghostUntil = performance.now() + 400;
+  resetIdleWatch();
+  hintTimer = 0;
+}
+
+function dismissCavernCard() {
+  if (!cavernCard.active || cavernCard.fading) return;
+  cavernCard.fading = true;
+  document.getElementById('cavern-card-overlay').classList.add('fading');
+  cavernCard.timer = setTimeout(finishCavernCard, 190);
+}
+
+function clearCavernCard() {
+  clearTimeout(cavernCard.timer);
+  const overlay = document.getElementById('cavern-card-overlay');
+  overlay.classList.add('hidden');
+  overlay.classList.remove('fading');
+  cavernCard.active = false;
+  cavernCard.fading = false;
+  cavernCard.pressed = false;
+  cavernCard.shownThisEntry = false;
+  cavernCard.ghostUntil = 0;
+}
+
+['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'mousedown', 'mousemove', 'mouseup',
+ 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'click', 'dblclick', 'auxclick', 'contextmenu'].forEach(type => {
+  window.addEventListener(type, e => {
+    const swallow = () => {
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+      if (e.cancelable && (type === 'touchstart' || type === 'touchend' || type === 'touchmove' ||
+          type === 'click' || type === 'dblclick' || type === 'auxclick' || type === 'contextmenu')) e.preventDefault();
+    };
+    if (cavernCard.active) {
+      swallow();
+      if (cavernCard.fading) return;
+      if (type === 'pointerdown') cavernCard.pressed = true;
+      else if (type === 'pointerup' && cavernCard.pressed) dismissCavernCard();
+      else if (type === 'click' || type === 'auxclick') dismissCavernCard();
+      else if (type === 'pointercancel') cavernCard.pressed = false;
+      return;
+    }
+    // Swallow any compatibility mouse/click events trailing the dismissing touch.
+    if (type === 'pointerdown') { cavernCard.ghostUntil = 0; return; }
+    if (performance.now() < cavernCard.ghostUntil &&
+        (type === 'click' || type === 'dblclick' || type === 'auxclick' || type === 'mousedown' || type === 'mouseup')) {
+      swallow();
+    }
+  }, { capture: true, passive: false });
+});
+
+window.addEventListener('keydown', e => {
+  if (!cavernCard.active) return;
+  e.stopImmediatePropagation();
+  if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+    e.preventDefault();
+    dismissCavernCard();
+  }
+}, true);
+window.addEventListener('resize', () => { if (cavernCard.active) requestAnimationFrame(positionCavernCard); });
+
 // ===================== STAGE TRANSITION, WIN & LOSE =====================
 function checkStageWin() {
-  if (transitioning) return true;
+  if (transitioning || cavernBlocked()) return true;
   updateGoals();
   let won = false;
   if (stage === 1 && goals.stones <= 0) won = true;
@@ -1425,6 +1697,7 @@ function checkStageWin() {
 
 async function runDigTransition(nextStage) {
   transitioning = true;
+  cavernCard.shownThisEntry = false;
   animating = true;
   const banner = document.getElementById('stage-banner');
   banner.textContent = 'Stage ' + stage + ' Clear! Digging to ' + STAGE_NAMES[nextStage] + '...';
@@ -1468,11 +1741,13 @@ async function runDigTransition(nextStage) {
 
   boardOffsetY = 0;
   banner.classList.remove('show');
+  if (stage === 3) showCavernCard();
   transitioning = false;
   animating = false;
 }
 
 function checkMoves() {
+  if (cavernBlocked()) return;
   if (moves <= 0 && !animating && !transitioning) {
     document.getElementById('out-screen').classList.remove('hidden');
   }
@@ -2283,7 +2558,7 @@ function loop(now) {
   }
   ctx.restore();
 
-  if (gameStarted && !paused && !animating && !transitioning && !selected && !targeting) {
+  if (gameStarted && !paused && !animating && !transitioning && !cavernBlocked() && !selected && !targeting) {
     hintTimer += dt;
     if (hintTimer >= 5) {
       hintTimer = 0;
@@ -2317,7 +2592,7 @@ function idleWatchAllowed() {
   if (document.hidden) return false;
   if (overlayOpen('complete-screen') || overlayOpen('out-screen') || overlayOpen('pause-screen')) return false;
   if (!gameStarted) return overlayOpen('start-screen');
-  if (paused || animating || transitioning) return false;
+  if (paused || animating || transitioning || cavernBlocked()) return false;
   if (pip.state && pip.state !== 'idle') return false;
   const banner = document.getElementById('stage-banner');
   if (banner && banner.classList.contains('show')) return false;
@@ -2352,7 +2627,7 @@ function playWatchTick() {
 function updateIdleWatch(now) {
   if (!idleWatchAllowed()) {
     if (idleWatch.active) idleWatch.active = false;
-    if (gameStarted && (animating || transitioning || paused)) idleWatch.lastInput = now;
+    if (gameStarted && (animating || transitioning || paused || cavernBlocked())) idleWatch.lastInput = now;
     return;
   }
   if (idleWatch.active) {
@@ -2394,7 +2669,7 @@ function eventToCell(e) {
 }
 
 canvas.addEventListener('pointerdown', e => {
-  if (!gameStarted || animating || transitioning || paused) return;
+  if (!gameStarted || animating || transitioning || paused || cavernBlocked()) return;
   initAudio();
   const pt = eventToCell(e);
   if (!pt.inside) {
@@ -2425,7 +2700,7 @@ canvas.addEventListener('pointerdown', e => {
 });
 
 canvas.addEventListener('pointermove', e => {
-  if (!gameStarted || paused) return;
+  if (!gameStarted || paused || cavernBlocked()) return;
   const pt = eventToCell(e);
   if (targeting && !animating && !transitioning) {
     if (pt.inside) { targeting.x = pt.gx; targeting.y = pt.gy; }
@@ -2447,7 +2722,7 @@ canvas.addEventListener('pointermove', e => {
 });
 
 canvas.addEventListener('pointerup', e => {
-  if (pointerStart && !animating && !transitioning && !paused) {
+  if (pointerStart && !animating && !transitioning && !paused && !cavernBlocked()) {
     const pt = eventToCell(e);
     if (pt.inside && Math.abs(pt.gx - pointerStart.gx) + Math.abs(pt.gy - pointerStart.gy) === 1 && isMovable(pt.gx, pt.gy)) {
       const sx = pointerStart.gx, sy = pointerStart.gy;
@@ -2461,6 +2736,7 @@ canvas.addEventListener('pointerup', e => {
 
 // ===================== UI HANDLERS =====================
 function startFreshLevel() {
+  clearCavernCard();
   stage = 1;
   moves = 18;
   digMeter = 0;
@@ -2543,7 +2819,7 @@ document.getElementById('music-toggle').onclick = function () {
 
 document.querySelectorAll('.boost-btn').forEach(btn => {
   btn.onclick = () => {
-    if (!gameStarted || animating || transitioning || paused) return;
+    if (!gameStarted || animating || transitioning || paused || cavernBlocked()) return;
     initAudio();
     const type = btn.dataset.type;
     if (boosters[type] <= 0) return;
