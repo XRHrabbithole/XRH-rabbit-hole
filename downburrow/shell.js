@@ -223,6 +223,14 @@
     return audioCtx;
   }
 
+  function playShellSfx(src, scale) {
+    const vol = typeof save.sfxVolume === "number" ? save.sfxVolume : 0.85;
+    if (vol <= 0.01) return;
+    const audio = new Audio(src);
+    audio.volume = Math.max(0, Math.min(1, vol * scale));
+    audio.play().catch(() => {});
+  }
+
   function playGlitchSound() {
     const ctx = ensureAudio();
     if (!ctx || save.sfxVolume <= 0.01) return;
@@ -699,9 +707,47 @@
     $("map-lives").textContent = "Lives " + save.lives;
     $("map-life-timer").textContent = lifeLabel();
     const cleared = new Set(save.clearedLevels || []);
-    const cleanAmount = Math.min(1, cleared.size / 20);
-    $("map-soot").style.opacity = String(1 - cleanAmount * 0.92);
-    $("map-clean").style.opacity = String(cleanAmount);
+    const finales = [4, 8, 12, 16, 20].filter((id) => cleared.has(id)).length;
+    const soot = $("map-soot");
+    const boost = $("map-soot-boost");
+    let sootStep = 0;
+    if (cleared.has(20)) {
+      sootStep = 3;
+      soot.style.opacity = "0";
+      boost.hidden = true;
+      boost.style.opacity = "0";
+    } else if (finales >= 3) {
+      sootStep = 2;
+      soot.src = "assets/map-soot/map-soot-light.webp";
+      soot.style.opacity = "1";
+      boost.hidden = false;
+      boost.style.opacity = "0.72";
+    } else if (finales >= 1) {
+      sootStep = 1;
+      soot.src = "assets/map-soot/map-soot-medium.webp";
+      soot.style.opacity = "1";
+      boost.hidden = true;
+      boost.style.opacity = "0";
+    } else {
+      soot.src = "assets/map-soot/map-soot-heavy.webp";
+      soot.style.opacity = "1";
+      boost.hidden = true;
+      boost.style.opacity = "0";
+    }
+    const baron = $("map-baron");
+    const showBaron = cleared.has(12) && !cleared.has(16);
+    baron.hidden = !showBaron;
+    if (showBaron) {
+      baron.style.left = "78%";
+      baron.style.top = "70%";
+    }
+    if (typeof save.seenSootStep === "number" && sootStep > save.seenSootStep) {
+      playShellSfx("assets/sfx-soot-lift.mp3", 0.32);
+    }
+    if (save.seenSootStep !== sootStep) {
+      save.seenSootStep = sootStep;
+      persist();
+    }
     const openThrough = unlockedThrough();
     const current = Math.min(20, Math.max(save.currentLevel || 1, Math.min(openThrough, 20)));
     const stage = $("map-stage");

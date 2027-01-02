@@ -36,7 +36,7 @@ Story comics between levels stay skippable and under 20 seconds when they are ad
 
 - **Collect:** match a named gem color a set number of times.
 - **Hard stone:** break every stone block. Stone takes two hits.
-- **Roots:** clear every root. A root takes one hit and blocks the cell.
+- **Roots:** clear every root. A root takes two hits and blocks the cell. The second state shows the damaged roots plus a crack and a hit pip. Level 12 keeps its original one-hit roots.
 - **Soot:** clear every soot tile. Matching the gem under soot, or matching beside it, clears that soot.
 - **Soot Imps:** free every imp by matching beside it.
 - **Opal:** dig out the opal by matching beside it.
@@ -91,22 +91,22 @@ Levels 1–3 teach swaps and collect goals on open boards, with generous moves a
 
 Levels 4–11 add one blocker at a time and start cutting the board into shapes.
 
-Level 12 is the existing spike: three stages, 18 moves each, stone, amber, roots, soot, imps, and the opal.
+Level 12 is the showcase spike: three stages, 18 moves each, stone, amber, roots, soot, imps, and the opal.
 
-Levels 13–20 sit around that spike. Boards get tighter, goals stack, and soot spread returns, but move counts stay high enough that a careful player can finish without buying boosters.
+Levels 13–20 dip after that spike, then tighten toward the Level 20 finale. Boards get tighter, goals stack, and soot spread returns, but every level stays finishable without buying boosters.
 
 Target feel, measured by a goal-seeking bot that does not spend held boosters:
 
-- Levels 1–3: usually won.
-- Levels 4–11: often won, with retries expected.
-- Level 12: the known demo difficulty.
-- Levels 13–20: a bit tighter than the onboarding levels, still beatable inside the move count.
+- Levels 1–3: about 100%.
+- Levels 4–11: a gradual climb, landing around 60–70% near level 11.
+- Level 12: the showcase spike, about 40–50%.
+- Levels 13–20: a dip after Level 12, then a ramp to the Level 20 finale at about 45–55%, the hardest of 13–20.
 
 ## Moves tuning
 
-Each stage has its own move count. Level 12 keeps 18 moves per stage.
+Each stage has its own move count. Level 12 uses 18 moves per stage.
 
-Other levels use one stage unless the design table says otherwise. Early collect levels start around 20–24 moves. Blocker levels start around 20–22. Late mixed levels start around 18–22 and are retuned after simulation so every level can be finished inside its moves.
+Other levels use one stage unless the design table says otherwise. Early collect levels stay generous. Later levels cut moves and raise goals after simulation so the curve climbs instead of sitting at 100%.
 
 A move is spent only on a swap that matches or fires a booster.
 
@@ -142,19 +142,19 @@ Every level uses the same 8×8 rules, with a mask for the playable cells. Shapes
 Already in the build and reused here:
 
 - Pip front, dig, cheer, and pocket-watch idle.
-- Five cut gems, booster icons, horned Soot Imp, cave background, Downburrow logo.
+- Five cut gems, booster icons, horned Soot Imp, Downburrow logo.
 - Kenney CC0 match, swap, crack, snip, poof, imp, booster, fanfare, and ambience sounds.
 - Storyboard frames for the intro.
-- Burrowby town map, sooty and clean, with buildings and the mine entrance.
+- Burrowby town map, with heavy, medium, and light soot overlays. The light step is boosted so the town still looks grimy until level 20 is won.
+- Area backgrounds, sooty until that area finale is won and clean after: Mine Mouth, Market Row, Headframe, Lantern Lane, Burrowby Gate.
+- Painted blockers: hard stone full and cracked, roots full and damaged, soot, and opal in rock.
+- Opalvale map-piece reward on each area finale win screen.
+- Baron Grubbin badge as a map cameo during the area 4 offer beat.
+- Soot-lift sound when the map soot steps down, and a clean-town sting on area finale wins. Both stay under the SFX slider and play quietly.
 
 Needed later, not shipped as rough stand-ins:
 
-- One finished background per area, plus a soot and clean variant: Mine Mouth, Market Row, Headframe, Lantern Lane, Burrowby Gate.
-- Blocker tiles painted to match the Level 12 board: hard stone, roots, soot, and the opal. The current levels draw these in the Level 12 style on canvas.
-- A small map-piece reward illustration for each area finale.
 - Neighbor portraits for the Act 1 town rebuild.
-- Baron Grubbin map cameo, monocle design only, for the area 4 offer beat.
-- A short clean-town sting and a soot-lift sound. Current wins reuse the fanfare.
 - Optional area music beds. Current play reuses the cave ambience.
 
 Pip’s ears stay fully visible on the login screen, the play screen, and the map marker.

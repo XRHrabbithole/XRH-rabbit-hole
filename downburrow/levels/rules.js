@@ -113,11 +113,11 @@
     if (!playable(state, x, y)) return;
     const c = at(state, x, y);
     if (!c.obstacle) return;
-    if (c.obstacle === "stone") {
+    if (c.obstacle === "stone" || c.obstacle === "root") {
       c.hits += 1;
       if (c.hits >= 2) { c.obstacle = null; c.hits = 0; }
-    } else if (c.obstacle === "root" || c.obstacle === "soot" || c.obstacle === "imp") {
-      if (c.obstacle === "soot" || c.obstacle === "imp") state.sootCleared = true;
+    } else if (c.obstacle === "soot" || c.obstacle === "imp") {
+      state.sootCleared = true;
       c.obstacle = null;
     } else if (c.obstacle === "opal") {
       c.obstacle = null;

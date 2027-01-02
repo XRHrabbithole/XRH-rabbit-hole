@@ -22,7 +22,7 @@ html, body {
   height: 100dvh;
   margin: 0 auto;
   overflow: hidden;
-  background: #0F1B2D url("assets/cave-bg.webp") center/cover no-repeat;
+  background: #0F1B2D url("assets/backgrounds/bg-01-mine-mouth-sooty.webp") center/cover no-repeat;
 }
 #c { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hud-top {
@@ -34,7 +34,15 @@ html, body {
 .hud-title-row, .hud-banner, .top-btns, .boosters {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
-#level-label { font-weight: 800; color: var(--gold); font-size: 15px; }
+#level-label {
+  font-weight: 800;
+  color: var(--gold);
+  font-size: 15px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .icon-btn, .boost-btn, .btn {
   border: 1px solid rgba(232,176,74,0.45);
   background: rgba(15,27,45,0.88);
@@ -50,18 +58,44 @@ html, body {
   border: 1px solid rgba(232,176,74,0.35);
   border-radius: 14px;
   padding: 8px 10px;
-  gap: 10px;
-  align-items: flex-start;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
 }
 .hud-stat { white-space: nowrap; }
-#goal-text {
+#goal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.goal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 2px 7px 2px 3px;
+  border-radius: 999px;
+  background: rgba(8,16,28,0.55);
   color: var(--teal);
   font-size: 12px;
-  font-weight: 700;
-  text-align: right;
-  white-space: normal;
-  line-height: 1.25;
-  max-width: 68%;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.goal-chip img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.goal-chip.done { color: #F6EBD9; opacity: 0.72; }
+.win-map-piece {
+  display: block;
+  width: min(168px, 58%);
+  height: auto;
+  margin: 4px auto 10px;
 }
 .boosters {
   position: absolute;

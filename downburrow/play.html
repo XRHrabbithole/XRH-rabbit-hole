@@ -20,7 +20,7 @@
     </div>
     <div class="hud-banner">
       <div class="hud-stat"><span>Moves</span> <strong id="moves">20</strong></div>
-      <div class="hud-stat" id="goal-text">Goal</div>
+      <div id="goal-bar" aria-label="Level goals"></div>
     </div>
   </div>
   <div class="boosters">
@@ -44,6 +44,7 @@
   <div class="card">
     <h2>LEVEL COMPLETE!</h2>
     <p id="win-sub">Burrowby is a little cleaner.</p>
+    <img id="win-map-piece" class="win-map-piece hidden" src="assets/rewards/map-piece-opalvale.webp" alt="Opalvale map piece">
     <div class="stars" id="stars">★★★</div>
     <button class="btn" id="win-map" type="button">Back to Burrowby</button>
     <button class="btn secondary" id="win-retry" type="button">Play Again</button>
