@@ -1,0 +1,31 @@
+name = "downburrow-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Do not deploy until BoOnE has created the D1 database and set secrets.
+# wrangler d1 create downburrow
+# wrangler d1 execute downburrow --file=./schema.sql
+# wrangler secret put SESSION_SECRET
+# wrangler secret put APPLE_CLIENT_ID
+# wrangler secret put APPLE_TEAM_ID
+# wrangler secret put APPLE_KEY_ID
+# wrangler secret put APPLE_PRIVATE_KEY
+# wrangler secret put GOOGLE_CLIENT_ID
+# wrangler secret put GOOGLE_CLIENT_SECRET
+# wrangler secret put XUMM_API_KEY
+# wrangler secret put XUMM_API_SECRET
+
+[vars]
+PUBLIC_SITE_ORIGIN = "https://xrhrabbithole.com"
+XRPL_NETWORK = "testnet"
+XRPL_RPC = "https://s.altnet.rippletest.net:51234"
+XUMM_DESTINATION = "rTESTNETPLACEHOLDERDESTINATIONXXXXXX"
+PRICE_PICKAXE_DROPS = "1000000"
+PRICE_DRILL_DROPS = "1500000"
+PRICE_DYNAMITE_DROPS = "2000000"
+PRICE_LIFE_DROPS = "500000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "downburrow"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"

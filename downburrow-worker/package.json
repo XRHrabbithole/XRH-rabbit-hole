@@ -1,0 +1,9 @@
+{
+  "name": "downburrow-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "migrate": "wrangler d1 execute downburrow --file=./schema.sql"
+  }
+}
