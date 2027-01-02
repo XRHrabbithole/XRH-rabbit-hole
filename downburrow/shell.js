@@ -145,7 +145,10 @@
       lastHeartRegen: Date.now(),
       coins: 1250,
       boosters: { pickaxe: 2, dynamite: 1, drill: 1 },
-      unlockedLevels: [12],
+      unlockedLevels: [1],
+      unlockedThrough: 1,
+      stars: {},
+      currentLevel: 1,
       clearedLevels: [],
       musicVolume: 0.7,
       sfxVolume: 0.85,
@@ -379,7 +382,7 @@
     if (!save.storySeen) return "play";
     if (!save.tutorialCompleted) return save.checkpoint === "tutorial" ? "tutorial" : "play";
     if (save.checkpoint === "prelevel") return "prelevel";
-    if (save.checkpoint === "level12") return "map";
+    if (String(save.checkpoint || "").indexOf("level") === 0) return "map";
     return "map";
   }
 
@@ -673,11 +676,22 @@
     const pts = [];
     for (let i = 0; i < 20; i++) {
       const t = i / 19;
-      const x = Math.min(84, Math.max(16, 50 + Math.sin(t * Math.PI * 3) * 28));
-      const y = 12 + t * 118;
+      const x = 50 + Math.sin(t * Math.PI * 2.2) * 22;
+      const y = 16 + t * 116;
       pts.push({ level: i + 1, x, y });
     }
     return pts;
+  }
+
+  function isUnlocked(level) {
+    if (level <= 1) return true;
+    return (save.clearedLevels || []).includes(level - 1);
+  }
+
+  function unlockedThrough() {
+    let n = 1;
+    while (n < 20 && isUnlocked(n + 1)) n++;
+    return n;
   }
 
   function renderMap() {
@@ -685,9 +699,11 @@
     $("map-lives").textContent = "Lives " + save.lives;
     $("map-life-timer").textContent = lifeLabel();
     const cleared = new Set(save.clearedLevels || []);
-    const clean = Math.min(1, cleared.size / 1);
-    $("map-soot").style.opacity = String(cleared.has(12) ? 0.18 : 1);
-    $("map-clean").style.opacity = String(cleared.has(12) ? 0.85 : 0);
+    const cleanAmount = Math.min(1, cleared.size / 20);
+    $("map-soot").style.opacity = String(1 - cleanAmount * 0.92);
+    $("map-clean").style.opacity = String(cleanAmount);
+    const openThrough = unlockedThrough();
+    const current = Math.min(20, Math.max(save.currentLevel || 1, Math.min(openThrough, 20)));
     const stage = $("map-stage");
     const nodes = $("map-nodes");
     nodes.innerHTML = "";
@@ -707,32 +723,71 @@
       btn.style.left = p.x + "%";
       btn.style.top = (p.y / 140 * 100) + "%";
       btn.textContent = String(p.level);
-      const playable = p.level === 12;
+      const playable = isUnlocked(p.level);
       const isCleared = cleared.has(p.level);
       if (isCleared) btn.classList.add("cleared");
       else if (playable) btn.classList.add("playable");
       else btn.classList.add("locked");
-      btn.setAttribute("aria-label", playable ? "Level 12" : "Level " + p.level + " locked");
+      btn.setAttribute("aria-label", playable ? "Level " + p.level : "Level " + p.level + " locked");
       btn.addEventListener("click", () => {
         if (!playable) {
           toast("Level " + p.level + " is still locked. Clear the path to open more of Burrowby.");
           return;
         }
+        save.currentLevel = p.level;
         save.checkpoint = "prelevel";
         persist();
         showScreen("prelevel");
       });
       nodes.appendChild(btn);
+      if (p.level === current) {
+        const pip = $("map-pip");
+        pip.style.left = p.x + "%";
+        pip.style.top = (p.y / 140 * 100) + "%";
+      }
     });
-    stage.style.minHeight = "140%";
+    stage.style.minHeight = "160%";
+    const marker = nodes.children[current - 1];
+    if (marker) {
+      const top = marker.offsetTop - $("map-scroll").clientHeight * 0.55;
+      $("map-scroll").scrollTop = Math.max(0, top);
+    }
   }
 
   function dropsToXrp(drops) {
     return (Number(drops) / 1000000).toFixed(2).replace(/\.00$/, "") + " test XRP";
   }
 
+  function currentLevelDef() {
+    const id = save.currentLevel || 1;
+    const levels = window.DOWNBURROW_LEVELS || [];
+    return levels.find((item) => item.id === id) || { id: id, name: "Level " + id, goals: {}, moves: 18 };
+  }
+
+  function goalSummary(level) {
+    if (level.id === 12) return "Three stages: break hard-stone, gather amber, clear roots, free the Soot Imps, and dig out the opal.";
+    const g = level.goals || {};
+    const parts = [];
+    if (g.collect) g.collect.forEach((item) => {
+      parts.push(["teal", "amethyst", "ruby", "amber", "emerald"][item.gem] + " " + item.count);
+    });
+    if (g.stones) parts.push("break " + g.stones + " hard-stone");
+    if (g.roots) parts.push("clear " + g.roots + " roots");
+    if (g.soot) parts.push("clear " + g.soot + " soot");
+    if (g.imps) parts.push("free " + g.imps + " Soot Imps");
+    if (g.opal) parts.push("dig out the opal");
+    return "Moves " + level.moves + ". Goal: " + parts.join(", ") + ".";
+  }
+
   function renderPrelevel() {
     regenLives();
+    const level = currentLevelDef();
+    const title = document.querySelector("#screen-prelevel .goal-card h1");
+    const lines = document.querySelectorAll("#screen-prelevel .goal-card p");
+    if (title) title.textContent = "Level " + level.id + " · " + level.name;
+    if (lines[0]) lines[0].textContent = level.id === 12 ? "Three stages: Topsoil, Bedrock, then the Cavern." : "Area " + level.area + " of Burrowby.";
+    if (lines[1]) lines[1].textContent = goalSummary(level);
+    $("btn-start-level").textContent = "Start Level " + level.id;
     const prices = (CONFIG.shop && CONFIG.shop.pricesDrops) || {};
     $("price-pick").textContent = dropsToXrp(prices.pickaxe || "1000000");
     $("price-drill").textContent = dropsToXrp(prices.drill || "1500000");
@@ -817,15 +872,16 @@
   function startLevel() {
     regenLives();
     if (save.lives <= 0) {
-      toast("You need a life to start Level 12.");
+      toast("You need a life to start this level.");
       return;
     }
     save.lives -= 1;
     if (save.lives < MAX_LIVES && !save.lastHeartRegen) save.lastHeartRegen = Date.now();
     if (save.lives === MAX_LIVES - 1) save.lastHeartRegen = Date.now();
-    save.checkpoint = "level12";
+    const levelId = save.currentLevel || 1;
+    save.checkpoint = "level" + levelId;
     persist();
-    location.href = "level12.html?shell=1";
+    location.href = levelId === 12 ? "level12.html?shell=1" : "play.html?level=" + levelId + "&shell=1";
   }
 
   function syncSliders() {

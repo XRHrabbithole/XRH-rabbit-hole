@@ -2917,7 +2917,8 @@ requestAnimationFrame(loop);
         const cleared = new Set(s.clearedLevels || []);
         cleared.add(12);
         const lives = Math.min(5, (s.lives || 0) + 1);
-        savePatch({ clearedLevels: Array.from(cleared), checkpoint: 'map', lives: lives, level12Cleared: true });
+        const unlockedThrough = Math.max(s.unlockedThrough || 1, 13);
+        savePatch({ clearedLevels: Array.from(cleared), checkpoint: 'map', lives: lives, level12Cleared: true, unlockedThrough: unlockedThrough, currentLevel: 12 });
       }
     });
     obs.observe(complete, { attributes: true, attributeFilter: ['class'] });

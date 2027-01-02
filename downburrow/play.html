@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Downburrow | XRH Media</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F1B2D'/><polygon points='16,3 27,11 27,21 16,29 5,21 5,11' fill='%232EC4C4' stroke='%23E8B04A' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="c"></canvas>
+  <div class="hud-top">
+    <div class="hud-title-row">
+      <div id="level-label">Level 1</div>
+      <div class="top-btns">
+        <button class="icon-btn" id="map-btn" type="button">Map</button>
+        <button class="icon-btn" id="settings-btn" type="button">Settings</button>
+      </div>
+    </div>
+    <div class="hud-banner">
+      <div class="hud-stat"><span>Moves</span> <strong id="moves">20</strong></div>
+      <div class="hud-stat" id="goal-text">Goal</div>
+    </div>
+  </div>
+  <div class="boosters">
+    <button class="boost-btn" data-type="pickaxe" type="button"><img src="assets/booster-pickaxe.png" alt=""><span>Pickaxe</span><b id="b-pick">2</b></button>
+    <button class="boost-btn" data-type="dynamite" type="button"><img src="assets/booster-dynamite.png" alt=""><span>Dynamite</span><b id="b-dyn">1</b></button>
+    <button class="boost-btn" data-type="drill" type="button"><img src="assets/booster-drill.png" alt=""><span>Drill</span><b id="b-drill">1</b></button>
+  </div>
+  <img class="pip" id="pip" src="assets/pip-front.webp" alt="Pip the rabbit miner">
+  <div class="footer">Downburrow · XRH Media</div>
+</div>
+
+<div id="intro-card" class="overlay hidden" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2 id="intro-title">How to dig</h2>
+    <ul id="intro-lines"></ul>
+    <p class="dismiss">Tap anywhere to dig</p>
+  </div>
+</div>
+
+<div id="win-screen" class="overlay hidden">
+  <div class="card">
+    <h2>LEVEL COMPLETE!</h2>
+    <p id="win-sub">Burrowby is a little cleaner.</p>
+    <div class="stars" id="stars">★★★</div>
+    <button class="btn" id="win-map" type="button">Back to Burrowby</button>
+    <button class="btn secondary" id="win-retry" type="button">Play Again</button>
+  </div>
+</div>
+
+<div id="fail-screen" class="overlay hidden">
+  <div class="card">
+    <h2>Out of Moves</h2>
+    <p>The goals are still in the rock. Try the level again.</p>
+    <button class="btn" id="fail-retry" type="button">Retry</button>
+    <button class="btn secondary" id="fail-map" type="button">Back to Burrowby</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="levels/levels.js"></script>
+<script src="levels/rules.js"></script>
+<script src="play.js"></script>
+</body>
+</html>
