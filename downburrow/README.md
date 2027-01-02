@@ -3,6 +3,9 @@
 Playable game shell for Downburrow, with levels 1–20 on the Burrowby map.
 
 - `index.html` is the shell: intro, login, settings, legal, story, tutorial, Burrowby map, and pre-level shop.
+- The story intro is the approved 9:16 video. Chrome and Firefox play `assets/intro/downburrow-intro-final-silent.webm` with `downburrow-intro-audio.ogg` (`.m4a` on Safari). Safari/iOS can fall back to the muxed `downburrow-intro-final.mp4`. The poster shows while the video loads. Skip stays available, and Next appears at the end and opens the tutorial.
+- Login loops `assets/login-music-magical-storytime.mp3`, scaled by the music volume setting. `config.js` `music.level` and `music.levels` choose level music; the current levels still use the cave ambience.
+- Character lines use the shared dialogue box in `dialogue.js` / `dialogue.css`. Narration-only captions use the matching narration strip.
 - `play.html` is the one match-3 engine and presentation for levels 1–20, including the three-stage Level 12 cavern. It loads each level from `levels/levels.js` and uses the same swap and match rules as the tutorial (`levels/rules.js`).
 - `level12.html` redirects to `play.html?level=12`.
 - `docs/DESIGN.md` is the Act 1 design doc.

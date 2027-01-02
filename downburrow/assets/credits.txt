@@ -27,6 +27,10 @@ All sampled sound effects are by Kenney (https://www.kenney.nl), released under 
 - Kenney Music Jingles (https://kenney.nl/assets/music-jingles):
   jingles_pizzi_10.ogg
 
+Music (Pixabay Content License — free commercial use, including in games):
+- Story intro score: Happy Fairy Tale by ElectroAnimals (https://pixabay.com/music/happy-childrens-tunes-happy-fairy-tale-591262/) and The Mischievous Wizard by Luis_Humanoide (https://pixabay.com/music/fantasy-dreamy-childrens-the-mischievous-wizard-311524/)
+- Login music, reserved for later level music: Magical Storytime by geoffharvey (https://pixabay.com/music/fantasy-dreamy-childrens-magical-storytime-389087/)
+
 Original Synthesis (no third-party sample):
 - "Great Dig!" three-note rising chime (523.25 Hz, 659.25 Hz, 783.99 Hz, original Downburrow v1/v5/v6 chime)
 - Soft cave ambience loop (Downburrow v6 ambience_v6, -8 dB soft bed with drips removed)

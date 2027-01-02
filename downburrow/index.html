@@ -15,6 +15,7 @@
 <meta name="twitter:title" content="Downburrow | XRH Media">
 <meta name="twitter:image" content="https://xrhrabbithole.com/downburrow/assets/og.jpg">
 <link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="dialogue.css">
 </head>
 <body>
 <div id="app">
@@ -52,13 +53,11 @@
 
   <section class="screen" id="screen-story" aria-label="Story intro">
     <div id="story-stage">
+      <img id="story-poster" alt="" src="assets/intro/downburrow-intro-poster-1280x720.jpg">
+      <video id="story-video" playsinline webkit-playsinline preload="auto" poster="assets/intro/downburrow-intro-poster-1280x720.jpg"></video>
       <div id="story-skip-row">
         <button id="skip-btn" type="button">Skip</button>
       </div>
-      <div id="story-art">
-        <img id="story-image" alt="">
-      </div>
-      <div id="story-caption"></div>
       <div class="story-actions">
         <button class="btn hidden" id="story-next" type="button">Next</button>
       </div>
@@ -72,7 +71,7 @@
     </div>
     <div class="tut-pip-row">
       <img id="tut-pip" src="assets/pip-front.webp" alt="Pip the rabbit miner">
-      <div class="tutorial-copy" id="tutorial-copy">Swap two neighboring gems to make a line of 3.</div>
+      <div id="tutorial-dialogue"></div>
     </div>
     <div class="tutorial-meta"><span id="tutorial-step">Step 1 of 6</span><span id="tutorial-goal">Match 3</span></div>
     <div id="tutorial-board-wrap">
@@ -105,6 +104,7 @@
       <div class="pill" id="map-life-timer">Full</div>
       <button class="icon-btn" id="map-settings" type="button">Settings</button>
     </div>
+    <div id="map-dialogue"></div>
   </section>
 
   <section class="screen" id="screen-prelevel" aria-label="Pre-level">
@@ -253,8 +253,10 @@
 
   <div id="toast" class="toast hidden" role="status"></div>
 </div>
-<audio id="story-music" src="assets/sfx-ambience.mp3" loop preload="auto"></audio>
+<audio id="story-audio" preload="auto"></audio>
+<audio id="login-music" loop preload="auto"></audio>
 <script src="config.js"></script>
+<script src="dialogue.js"></script>
 <script src="levels/levels.js"></script>
 <script src="levels/rules.js"></script>
 <script src="shell.js"></script>

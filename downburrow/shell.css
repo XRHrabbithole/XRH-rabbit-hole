@@ -38,6 +38,7 @@ button { cursor: pointer; }
   overflow: hidden;
   background: var(--navy);
   box-shadow: 0 0 0 1px rgba(232,176,74,0.12);
+  container-type: inline-size;
 }
 .screen {
   position: absolute;
@@ -261,67 +262,51 @@ input[type="range"] { width: 100%; accent-color: var(--gold); height: 28px; }
 
 /* Story */
 #screen-story {
-  padding: max(8px, var(--safe-top)) 8px max(8px, var(--safe-bottom));
-  background: #050910;
+  padding: 0;
+  background: #000;
   align-items: center;
   justify-content: center;
 }
 #story-stage {
   position: relative;
-  width: 100%;
-  height: 100%;
+  width: min(100vw, calc(100dvh * 9 / 16));
+  height: min(100dvh, calc(100vw * 16 / 9));
   overflow: hidden;
   background: #000;
+  container-type: inline-size;
 }
+#story-poster,
+#story-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  background: #000;
+}
+#story-video { z-index: 1; }
+#story-poster { z-index: 0; }
+#story-stage.playing #story-poster { opacity: 0; }
 #story-skip-row {
   position: absolute;
-  top: 0;
+  top: max(8px, var(--safe-top));
   left: 0;
   right: 0;
   height: 48px;
-  z-index: 5;
+  z-index: 6;
   display: flex;
   justify-content: flex-end;
   align-items: center;
   padding: 4px 10px 0;
   pointer-events: none;
 }
-#story-art {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 48px;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-#story-image {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center center;
-}
-#story-image.ken-a, #story-image.ken-b { animation: none; }
-#story-caption {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: calc(72px + var(--safe-bottom));
-  z-index: 3;
-  background: rgba(8,16,28,0.78);
-  border: 1px solid rgba(232,176,74,0.35);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 15px;
-  line-height: 1.35;
-}
 .story-actions {
   position: absolute;
   left: 14px;
   right: 14px;
   bottom: calc(12px + var(--safe-bottom));
-  z-index: 4;
+  z-index: 6;
   display: flex;
   gap: 10px;
 }
@@ -336,14 +321,13 @@ input[type="range"] { width: 100%; accent-color: var(--gold); height: 28px; }
   color: var(--cream);
   font-weight: 800;
 }
-@media (min-width: 481px) {
-  #story-stage {
-    width: min(420px, calc((100svh - 24px) * 9 / 16));
-    height: min(calc(100svh - 24px), calc(min(420px, 100vw - 24px) * 16 / 9));
-    border-radius: 28px;
-    box-shadow: 0 18px 50px rgba(0,0,0,0.45);
-  }
+#map-dialogue {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
 }
+#map-dialogue .db-dialogue { pointer-events: auto; }
 
 /* Tutorial */
 #screen-tutorial {
@@ -364,22 +348,18 @@ input[type="range"] { width: 100%; accent-color: var(--gold); height: 28px; }
   gap: 8px;
   margin-bottom: 8px;
 }
+#tutorial-dialogue {
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+}
+.tut-pip-row { overflow: visible; }
 #tut-pip {
   width: 62px;
   height: 108px;
   object-fit: contain;
   object-position: center bottom;
   flex: 0 0 auto;
-}
-.tutorial-copy {
-  flex: 1;
-  background: rgba(246,235,217,0.94);
-  color: #2C1A0E;
-  border-radius: 16px 16px 16px 4px;
-  padding: 10px 12px;
-  line-height: 1.35;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
 }
 #tutorial-board-wrap {
   position: relative;
@@ -877,7 +857,6 @@ input[type="range"] { width: 100%; accent-color: var(--gold); height: 28px; }
   .login-soon { min-height: 22px; font-size: 11px; }
   #screen-login .btn { min-height: 32px; }
   .btn { min-height: 44px; padding: 10px 14px; }
-  #story-caption { font-size: 14px; bottom: calc(64px + var(--safe-bottom)); }
   #tut-pip { height: 88px; width: 52px; }
   .pip-hero { height: min(28vh, 180px); }
   #pre-level-name { font-size: 24px; }
@@ -891,6 +870,12 @@ input[type="range"] { width: 100%; accent-color: var(--gold); height: 28px; }
   #app:has(#screen-login.active) {
     width: min(480px, calc(100dvh * 9 / 16), calc(100vw - 16px));
     max-width: min(480px, calc(100dvh * 9 / 16), calc(100vw - 16px));
+  }
+  #app:has(#screen-story.active) {
+    width: 100%;
+    max-width: none;
+    background: #000;
+    box-shadow: none;
   }
 }
 @media (max-aspect-ratio: 9/16) {

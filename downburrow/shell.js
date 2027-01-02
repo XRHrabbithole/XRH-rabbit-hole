@@ -3,16 +3,8 @@
   const CONFIG = window.DOWNBURROW_CONFIG || {};
   const MAX_LIVES = 5;
   const LIFE_MS = 20 * 60 * 1000;
-  const STORY = [
-    { img: "assets/story/01-letter.webp", caption: "A rainy night. Grandpa left Pip a letter, a brass key, and a cracked lantern." },
-    { img: "assets/story/02-burrowby.webp", caption: "Pip reaches Burrowby. The town is boarded up and covered in soot." },
-    { img: "assets/story/03-warning.webp", caption: "Grandpa wrote: the mine is yours now. Never sell to Baron Grubbin." },
-    { img: "assets/story/04-offer.webp", caption: "Baron Grubbin arrives with a contract and a smile that does not reach his monocle." },
-    { img: "assets/story/05-soot-imps.webp", caption: "Pip refuses. The Baron snaps his fingers, and Soot Imps smother the mine." },
-    { img: "assets/story/06-pickaxe.webp", caption: "Pip picks up Grandpa's pickaxe and starts digging." },
-    { img: "assets/story/07-reveal.webp", caption: "A raw opal, held to the lantern, throws a glowing map. It points down to Opalvale." },
-    { img: "assets/story/08-title.webp", caption: "Downburrow. Dig deeper. Find Opalvale." }
-  ];
+  const MUSIC = (CONFIG.music || {});
+  const INTRO = MUSIC.intro || {};
   const GEMS = {
     ruby: "assets/gem-ruby.png",
     sapphire: "assets/gem-teal.png",
@@ -127,16 +119,20 @@
   let previousScreen = "login";
   let introTimer = 0;
   let introCanSkip = false;
-  let storyIndex = 0;
-  let storyTimer = 0;
   let storyDone = false;
+  let storySyncId = 0;
+  let storyFailed = false;
+  let userGestured = false;
+  let loginMusicWanted = false;
   let tutorialIndex = 0;
   let tutBoard = [];
   let tutSelected = null;
   let tutMoves = 0;
   let tutSolved = false;
   let audioCtx = null;
-  let storyAudio = $("story-music");
+  let storyVideo = $("story-video");
+  let storyAudio = $("story-audio");
+  let loginMusic = $("login-music");
   let lifeTimerId = 0;
   let payPollId = 0;
 
@@ -208,7 +204,9 @@
       const el = $("screen-" + id);
       if (el) el.classList.toggle("active", id === name);
     });
-    if (name !== "story" && name !== "tutorial") stopStoryMusic();
+    if (name !== "story") stopStoryPlayback();
+    if (name === "login") startLoginMusic();
+    else stopLoginMusic();
     if (name === "map") renderMap();
     if (name === "prelevel") renderPrelevel();
     if (name === "account") renderAccount();
@@ -280,20 +278,119 @@
     });
   }
 
+  function musicLevel() {
+    return Math.max(0, Math.min(1, typeof save.musicVolume === "number" ? save.musicVolume : 0.7));
+  }
+
   function applyStoryVolume() {
-    if (!storyAudio) return;
-    storyAudio.volume = Math.max(0, Math.min(1, save.musicVolume));
+    const vol = musicLevel();
+    if (storyAudio) storyAudio.volume = vol;
+    if (storyVideo) storyVideo.volume = vol;
   }
 
-  function startStoryMusic() {
-    applyStoryVolume();
-    if (!storyAudio || save.musicVolume <= 0.01) return;
-    storyAudio.play().catch(() => {});
+  function applyLoginVolume() {
+    if (!loginMusic) return;
+    const gain = typeof MUSIC.loginGain === "number" ? MUSIC.loginGain : 0.42;
+    loginMusic.volume = Math.max(0, Math.min(1, musicLevel() * gain));
   }
 
-  function stopStoryMusic() {
-    if (!storyAudio) return;
-    storyAudio.pause();
+  function canPlayType(el, type) {
+    try { return !!(el && el.canPlayType && el.canPlayType(type)); } catch (err) { return false; }
+  }
+
+  function pickStorySources() {
+    const video = $("story-video");
+    const webmOk = canPlayType(video, 'video/webm; codecs="vp9"') || canPlayType(video, "video/webm");
+    if (webmOk) {
+      const oggOk = canPlayType(storyAudio, 'audio/ogg; codecs="opus"') || canPlayType(storyAudio, "audio/ogg");
+      return {
+        video: INTRO.videoWebm || "assets/intro/downburrow-intro-final-silent.webm",
+        audio: oggOk ? (INTRO.audioOgg || "assets/intro/downburrow-intro-audio.ogg") : (INTRO.audioM4a || "assets/intro/downburrow-intro-audio.m4a"),
+        muxed: false
+      };
+    }
+    return {
+      video: INTRO.videoMp4 || "assets/intro/downburrow-intro-final.mp4",
+      audio: null,
+      muxed: true
+    };
+  }
+
+  function stopStorySync() {
+    if (storySyncId) cancelAnimationFrame(storySyncId);
+    storySyncId = 0;
+  }
+
+  function syncStoryAudio() {
+    stopStorySync();
+    function tick() {
+      if (!$("screen-story").classList.contains("active") || !storyVideo || !storyAudio || storyAudio.paused) return;
+      if (Math.abs((storyAudio.currentTime || 0) - (storyVideo.currentTime || 0)) > 0.12) {
+        try { storyAudio.currentTime = storyVideo.currentTime; } catch (err) {}
+      }
+      storySyncId = requestAnimationFrame(tick);
+    }
+    storySyncId = requestAnimationFrame(tick);
+  }
+
+  function showStoryFallback() {
+    storyFailed = true;
+    storyDone = true;
+    save.storySeen = true;
+    persist();
+    const stage = $("story-stage");
+    if (stage) stage.classList.remove("playing");
+    if (storyVideo) {
+      storyVideo.pause();
+      storyVideo.removeAttribute("src");
+    }
+    if (storyAudio) storyAudio.pause();
+    $("story-next").classList.remove("hidden");
+  }
+
+  function finishStoryPlayback() {
+    storyDone = true;
+    save.storySeen = true;
+    persist();
+    stopStorySync();
+    if (storyAudio) storyAudio.pause();
+    $("story-next").classList.remove("hidden");
+  }
+
+  function stopStoryPlayback() {
+    stopStorySync();
+    if (storyVideo) {
+      storyVideo.pause();
+    }
+    if (storyAudio) storyAudio.pause();
+  }
+
+  function startLoginMusic() {
+    loginMusicWanted = true;
+    if (!loginMusic) return;
+    if (!loginMusic.src) loginMusic.src = MUSIC.login || "assets/login-music-magical-storytime.mp3";
+    applyLoginVolume();
+    if (musicLevel() <= 0.01) {
+      loginMusic.pause();
+      return;
+    }
+    const play = loginMusic.play();
+    if (play && play.catch) {
+      play.catch(() => {
+        /* Autoplay is blocked until the first tap. */
+      });
+    }
+  }
+
+  function stopLoginMusic() {
+    loginMusicWanted = false;
+    if (loginMusic) loginMusic.pause();
+  }
+
+  function unlockAudioFromGesture() {
+    userGestured = true;
+    ensureAudio();
+    if (loginMusicWanted && $("screen-login") && $("screen-login").classList.contains("active")) startLoginMusic();
   }
 
   function drawIntro(progress, logoHold) {
@@ -475,57 +572,79 @@
   }
 
   function startStory() {
-    storyIndex = 0;
     storyDone = false;
+    storyFailed = false;
     save.checkpoint = "story";
     persist();
     showScreen("story");
     $("story-next").classList.add("hidden");
-    startStoryMusic();
-    showStoryFrame();
-  }
-
-  function showStoryFrame() {
-    clearTimeout(storyTimer);
-    const frame = STORY[storyIndex];
-    const img = $("story-image");
-    img.classList.remove("ken-a", "ken-b");
-    img.src = frame.img;
-    img.alt = frame.caption;
-    void img.offsetWidth;
-    img.classList.add(storyIndex % 2 ? "ken-b" : "ken-a");
-    $("story-caption").textContent = frame.caption;
-    if (storyIndex >= STORY.length - 1) {
-      storyDone = true;
-      save.storySeen = true;
-      persist();
-      $("story-next").classList.remove("hidden");
-      return;
+    const stage = $("story-stage");
+    stage.classList.remove("playing");
+    const poster = $("story-poster");
+    poster.src = INTRO.poster || "assets/intro/downburrow-intro-poster-1280x720.jpg";
+    storyVideo = $("story-video");
+    storyAudio = $("story-audio");
+    const sources = pickStorySources();
+    storyVideo.poster = poster.src;
+    storyVideo.src = sources.video;
+    storyVideo.muted = !!sources.audio;
+    applyStoryVolume();
+    if (sources.audio) {
+      storyAudio.src = sources.audio;
+      storyAudio.currentTime = 0;
+    } else {
+      storyAudio.removeAttribute("src");
     }
-    storyTimer = setTimeout(() => {
-      storyIndex += 1;
-      showStoryFrame();
-    }, 7500);
+
+    const failTimer = setTimeout(() => {
+      if (!storyDone && storyVideo.readyState < 2) showStoryFallback();
+    }, 8000);
+
+    storyVideo.onerror = showStoryFallback;
+    storyVideo.onended = finishStoryPlayback;
+    storyVideo.ontimeupdate = () => {
+      if (!storyDone && storyVideo.duration && storyVideo.currentTime >= storyVideo.duration - 0.12) finishStoryPlayback();
+    };
+    if (storyAudio) {
+      storyAudio.onended = () => {
+        if (!storyDone && storyVideo && storyVideo.duration && storyVideo.currentTime >= storyVideo.duration - 0.4) finishStoryPlayback();
+      };
+    }
+    storyVideo.onplaying = () => {
+      clearTimeout(failTimer);
+      stage.classList.add("playing");
+    };
+
+    const videoPlay = storyVideo.play();
+    if (videoPlay && videoPlay.catch) {
+      videoPlay.catch((err) => {
+        if (err && err.name === "AbortError") return;
+        showStoryFallback();
+      });
+    }
+    if (sources.audio) {
+      const audioPlay = storyAudio.play();
+      if (audioPlay && audioPlay.catch) audioPlay.catch(() => {});
+      syncStoryAudio();
+    }
   }
 
   function finishStoryToTutorial() {
-    clearTimeout(storyTimer);
     save.storySeen = true;
     save.checkpoint = "tutorial";
     persist();
-    stopStoryMusic();
+    stopStoryPlayback();
     showScreen("tutorial");
     startTutorial();
   }
 
   function skipStoryOrTutorial() {
     if ($("screen-story").classList.contains("active")) {
-      clearTimeout(storyTimer);
       save.storySeen = true;
       save.tutorialCompleted = true;
       save.checkpoint = "map";
       persist();
-      stopStoryMusic();
+      stopStoryPlayback();
       showScreen("map");
       return;
     }
@@ -559,6 +678,17 @@
     return state;
   }
 
+  function sayTutorial(text) {
+    if (!window.DownburrowDialogue) return;
+    DownburrowDialogue.say({
+      host: $("tutorial-dialogue"),
+      speaker: "pip",
+      name: "Pip",
+      text: text,
+      inline: true
+    });
+  }
+
   function startTutorial() {
     tutorialIndex = 0;
     tutReady = false;
@@ -573,7 +703,7 @@
     tutSolved = false;
     tutArmed = false;
     tutBusy = false;
-    $("tutorial-copy").textContent = step.title;
+    sayTutorial(step.title);
     $("tutorial-step").textContent = "Step " + (tutorialIndex + 1) + " of " + TUTORIAL.length;
     $("tutorial-goal").textContent = goalLabel(step);
     $("tutorial-next").classList.add("hidden");
@@ -661,7 +791,7 @@
   function markSolved(copy) {
     tutSolved = true;
     stopHand();
-    $("tutorial-copy").textContent = copy;
+    sayTutorial(copy);
     $("tutorial-next").classList.remove("hidden");
   }
 
@@ -892,6 +1022,21 @@
     if (showBaron) {
       baron.style.left = "78%";
       baron.style.top = "70%";
+      if (!save.baronCameoSeen && window.DownburrowDialogue) {
+        DownburrowDialogue.say({
+          host: $("map-dialogue"),
+          speaker: "baron",
+          name: "Baron Grubbin",
+          text: "You dug out one opal. The rest of Burrowby still belongs to me.",
+          onContinue: function () {
+            save.baronCameoSeen = true;
+            persist();
+            DownburrowDialogue.clear($("map-dialogue"));
+          }
+        });
+      }
+    } else if (window.DownburrowDialogue) {
+      DownburrowDialogue.clear($("map-dialogue"));
     }
     if (typeof save.seenSootStep === "number" && sootStep > save.seenSootStep) {
       playShellSfx("assets/sfx-soot-lift.mp3", 0.32);
@@ -1185,6 +1330,8 @@
   }
 
   function bind() {
+    document.addEventListener("pointerdown", unlockAudioFromGesture, { passive: true });
+    document.addEventListener("keydown", unlockAudioFromGesture);
     $("screen-intro").addEventListener("click", () => {
       if (introCanSkip) finishIntro();
     });
@@ -1197,6 +1344,7 @@
     $("pre-settings").addEventListener("click", () => openSettings("prelevel"));
     $("play-account").addEventListener("click", () => { previousScreen = "play"; showScreen("account"); });
     $("btn-play").addEventListener("click", () => {
+      userGestured = true;
       if (!save.storySeen) startStory();
       else if (!save.tutorialCompleted) { showScreen("tutorial"); startTutorial(); }
       else showScreen("map");
@@ -1231,6 +1379,8 @@
       save.musicVolume = Number($("music-volume").value) / 100;
       $("music-volume-val").textContent = $("music-volume").value + "%";
       applyStoryVolume();
+      applyLoginVolume();
+      if (loginMusicWanted) startLoginMusic();
       persist();
     });
     $("sfx-volume").addEventListener("input", () => {

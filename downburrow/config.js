@@ -7,6 +7,19 @@ window.DOWNBURROW_CONFIG = {
   workerUrl: "",
   siteOrigin: "",
   xrplNetwork: "testnet",
+  music: {
+    login: "assets/login-music-magical-storytime.mp3",
+    loginGain: 0.42,
+    intro: {
+      videoWebm: "assets/intro/downburrow-intro-final-silent.webm",
+      videoMp4: "assets/intro/downburrow-intro-final.mp4",
+      audioOgg: "assets/intro/downburrow-intro-audio.ogg",
+      audioM4a: "assets/intro/downburrow-intro-audio.m4a",
+      poster: "assets/intro/downburrow-intro-poster-1280x720.jpg"
+    },
+    level: "assets/sfx-ambience.mp3",
+    levels: {}
+  },
   shop: {
     destination: "rTESTNETPLACEHOLDERDESTINATIONXXXXXX",
     currency: "XRP",

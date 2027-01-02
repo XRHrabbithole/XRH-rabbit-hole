@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Downburrow | XRH Media</title>
 <meta name="description" content="Dig deeper. Find Opalvale. Playable proof-of-concept of Level 12 from the mobile match-3 game Downburrow.">
+<link rel="stylesheet" href="dialogue.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F1B2D'/><polygon points='16,3 27,11 27,21 16,29 5,21 5,11' fill='%232EC4C4' stroke='%23E8B04A' stroke-width='2'/></svg>">
 <meta property="og:title" content="Downburrow - Level 12 Demo | XRH The Rabbit Hole">
 <meta property="og:description" content="Dig deeper. Find Opalvale. A polished playable slice of the cozy cave-digging match-3.">
@@ -49,6 +50,7 @@ html, body {
   overflow: hidden;
   background: var(--navy);
   box-shadow: 0 0 50px rgba(0, 0, 0, 0.75);
+  container-type: inline-size;
 }
 canvas {
   display: block;
@@ -646,6 +648,8 @@ canvas {
   </div>
 </div>
 
+<script src="config.js"></script>
+<script src="dialogue.js"></script>
 <script src="levels/levels.js"></script>
 <script src="levels/rules.js"></script>
 <script>
@@ -715,7 +719,7 @@ const SFX_FILES = {
   fanfare: 'assets/sfx-fanfare.mp3',
   sting: 'assets/sfx-clean-town-sting.mp3',
   coin: 'assets/sfx-coin.mp3',
-  ambience: 'assets/sfx-ambience.mp3'
+  ambience: ((window.DOWNBURROW_CONFIG && DOWNBURROW_CONFIG.music && ((DOWNBURROW_CONFIG.music.levels || {})[LEVEL_ID] || DOWNBURROW_CONFIG.music.level)) || 'assets/sfx-ambience.mp3')
 };
 
 let audioCtx = null;
@@ -1608,6 +1612,19 @@ function fillHowToCard(title, lines, cavern) {
 
 function showIntroCard() {
   if (!LEVEL.intro || MULTI_STAGE || cavernCard.shownThisEntry) return;
+  cavernCard.shownThisEntry = true;
+  const wrap = document.getElementById('game-wrap');
+  const lines = (LEVEL.intro.lines || []).join(' ');
+  if (window.DownburrowDialogue) {
+    DownburrowDialogue.say({
+      host: wrap,
+      speaker: 'pip',
+      name: 'Pip',
+      text: lines || LEVEL.intro.title || LEVEL.name,
+      onContinue: function () { DownburrowDialogue.clear(wrap); }
+    });
+    return;
+  }
   fillHowToCard(LEVEL.intro.title || LEVEL.name, LEVEL.intro.lines || [], false);
   showCavernCard(true);
 }
