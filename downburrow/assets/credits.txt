@@ -4,10 +4,13 @@ Downburrow Level 12 Demo — Asset & Audio Credits
 Visual Art (Original Downburrow / XRH Media):
 - Act 1 painted blockers, area backgrounds, map soot overlays, Opalvale map piece, and Baron Grubbin badge: original Downburrow art
 - Cave background: Downburrow cave art (ffe68fb0...jpg)
+- Login key art: Downburrow login scene with Pip, Baron Grubbin, and Soot Imps
+- Alternate login background: Burrowby village with Pip holding a pickaxe
 - Logo, Pip sprites (front / digging / cheering), and Booster icons (Pickaxe, Dynamite, Drill): Downburrow Brand Board (brand-board.jpg)
 - Soot Imp sprite (horned canon design): Downburrow Baron Grubbin & Soot Imps sheet (baron-sheet-v2.jpg)
 - Gem sprites (Teal, Amethyst, Ruby, Amber, Emerald): rendered from Downburrow v3/v6 procedural faceted cut-gem renderer (v3/anim.py)
 - Share card (og.jpg): Downburrow Key Art (race-key-art-v2.jpg) + Downburrow logo
+- Display font: Lilita One by Juan Montoreano, SIL Open Font License 1.1 (assets/fonts/OFL.txt)
 
 Sound Effects (Creative Commons Zero — CC0 1.0 Public Domain):
 All sampled sound effects are by Kenney (https://www.kenney.nl), released under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/):

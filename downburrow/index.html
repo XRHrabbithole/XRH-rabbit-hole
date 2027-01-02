@@ -25,19 +25,15 @@
   </section>
 
   <section class="screen" id="screen-login" aria-label="Sign in">
-    <div class="topbar">
-      <span></span>
-      <button class="icon-btn" id="login-settings" type="button">Settings</button>
-    </div>
+    <button class="icon-btn login-settings" id="login-settings" type="button">Settings</button>
     <img class="brand-logo" src="assets/logo.png" alt="DOWNBURROW">
-    <div class="tagline">Dig deeper. Find Opalvale.</div>
-    <div class="login-card">
-      <img class="pip-hero" src="assets/pip-front.webp" alt="Pip the rabbit miner">
-      <button class="btn secondary" id="btn-apple" type="button">Sign in with Apple</button>
-      <button class="btn secondary" id="btn-google" type="button">Sign in with Google</button>
-      <button class="btn" id="btn-guest" type="button">Play as Guest</button>
-      <button class="btn secondary" id="btn-viva" type="button" disabled>Link Viva Wallet, coming soon</button>
-      <p class="fine">Guest progress saves on this device. You can upgrade to Apple or Google later without losing it. Account progress saves to the cloud once sign-in is configured.</p>
+    <div class="login-actions">
+      <button class="btn login-play" id="btn-guest" type="button">Play as Guest</button>
+      <div class="login-providers">
+        <button class="btn secondary" id="btn-apple" type="button" aria-label="Sign in with Apple">Apple</button>
+        <button class="btn secondary" id="btn-google" type="button" aria-label="Sign in with Google">Google</button>
+      </div>
+      <button class="login-soon" id="btn-viva" type="button" disabled>Viva Wallet · coming soon</button>
     </div>
   </section>
 
@@ -56,21 +52,36 @@
 
   <section class="screen" id="screen-story" aria-label="Story intro">
     <div id="story-stage">
-      <img id="story-image" alt="">
-    </div>
-    <button id="skip-btn" type="button">Skip</button>
-    <div id="story-caption"></div>
-    <div class="story-actions">
-      <button class="btn hidden" id="story-next" type="button">Next</button>
+      <div id="story-skip-row">
+        <button id="skip-btn" type="button">Skip</button>
+      </div>
+      <div id="story-art">
+        <img id="story-image" alt="">
+      </div>
+      <div id="story-caption"></div>
+      <div class="story-actions">
+        <button class="btn hidden" id="story-next" type="button">Next</button>
+      </div>
     </div>
   </section>
 
   <section class="screen" id="screen-tutorial" aria-label="Tutorial">
-    <button id="tutorial-skip" class="icon-btn" type="button" style="position:absolute; top: calc(10px + var(--safe-top)); right: 12px; z-index: 20;">Skip</button>
-    <div class="topbar"><strong>How to dig</strong><span></span></div>
-    <div class="tutorial-copy" id="tutorial-copy">Swap two neighboring gems to make a line of 3.</div>
+    <div class="tut-top">
+      <strong>How to dig</strong>
+      <button id="tutorial-skip" class="icon-btn" type="button">Skip</button>
+    </div>
+    <div class="tut-pip-row">
+      <img id="tut-pip" src="assets/pip-front.webp" alt="Pip the rabbit miner">
+      <div class="tutorial-copy" id="tutorial-copy">Swap two neighboring gems to make a line of 3.</div>
+    </div>
     <div class="tutorial-meta"><span id="tutorial-step">Step 1 of 6</span><span id="tutorial-goal">Match 3</span></div>
-    <div id="tutorial-board" aria-label="Tutorial board"></div>
+    <div id="tutorial-board-wrap">
+      <div id="tutorial-board" aria-label="Tutorial board"></div>
+      <div id="tut-hand" hidden aria-hidden="true"></div>
+    </div>
+    <div id="tut-boosters" class="hidden">
+      <button class="tut-boost" data-type="pickaxe" type="button"><img src="assets/booster-pickaxe.png" alt=""><span>Pickaxe</span></button>
+    </div>
     <div class="stack" style="margin-top:auto">
       <button class="btn hidden" id="tutorial-next" type="button">Next</button>
     </div>
@@ -97,31 +108,86 @@
   </section>
 
   <section class="screen" id="screen-prelevel" aria-label="Pre-level">
-    <div class="topbar">
-      <button class="icon-btn" id="pre-back" type="button">Map</button>
+    <div class="pre-top">
+      <button class="icon-btn" id="pre-back" type="button">Back</button>
+      <div class="pre-lives" aria-label="Lives">
+        <span class="life-heart" aria-hidden="true">♥</span>
+        <strong id="pre-lives-count">5</strong>
+        <span id="pre-life-timer">Full</span>
+      </div>
       <button class="icon-btn" id="pre-settings" type="button">Settings</button>
     </div>
-    <div class="goal-card">
-      <h1 style="color:var(--gold); font-size:22px;">Level 12</h1>
-      <p>Three stages: Topsoil, Bedrock, then the Cavern.</p>
-      <p>Break hard-stone, gather amber, clear roots, free the Soot Imps, and dig out the opal.</p>
-      <p class="fine" id="pre-lives-note"></p>
-    </div>
-    <div class="shop-card">
-      <h2 style="color:var(--gold); font-size:18px; margin-bottom:6px;">Shop · XRPL Testnet</h2>
-      <p class="fine" style="text-align:left; margin-bottom:6px;">Boosters and lives are paid in test XRP through Xaman. No real XRP is used.</p>
-      <div class="shop-row"><img src="assets/booster-pickaxe.png" alt=""><div class="grow">Pickaxe <span class="fine" id="own-pick"></span></div><div class="price" id="price-pick"></div><button class="text-btn buy-btn" data-item="pickaxe" type="button">Buy</button></div>
-      <div class="shop-row"><img src="assets/booster-drill.png" alt=""><div class="grow">Drill <span class="fine" id="own-drill"></span></div><div class="price" id="price-drill"></div><button class="text-btn buy-btn" data-item="drill" type="button">Buy</button></div>
-      <div class="shop-row"><img src="assets/booster-dynamite.png" alt=""><div class="grow">Dynamite <span class="fine" id="own-dyn"></span></div><div class="price" id="price-dyn"></div><button class="text-btn buy-btn" data-item="dynamite" type="button">Buy</button></div>
-      <div class="shop-row"><div class="grow">Extra life <span class="fine" id="own-lives"></span></div><div class="price" id="price-life"></div><button class="text-btn buy-btn" data-item="life" type="button">Buy</button></div>
-      <p class="fine" id="shop-status" style="text-align:left"></p>
+    <div class="pre-scroll" id="pre-scroll">
+      <div class="level-panel">
+        <div class="level-kicker" id="pre-level-num">Level 1</div>
+        <h1 id="pre-level-name">First Swing</h1>
+        <div class="pre-goals" id="pre-goals"></div>
+        <div class="level-meta">
+          <span id="pre-moves">22 moves</span>
+          <span id="pre-stars"></span>
+        </div>
+        <p class="fine" id="pre-lives-note"></p>
+      </div>
+      <button class="bundle-banner buy-btn" id="bundle-banner" data-item="bundle" type="button">
+        <img class="bundle-art" src="assets/shop-bundle-banner.webp" alt="Pip with a pickaxe, drill, and dynamite in a pile of gems">
+        <span class="bundle-ribbon">SAVE $1</span>
+        <span class="bundle-copy">
+          <span class="bundle-kicker">Featured</span>
+          <strong class="bundle-title">Booster Bundle</strong>
+          <span class="bundle-bits">1 Pickaxe · 1 Drill · 1 Dynamite · 2 Lives</span>
+          <span class="bundle-prices">
+            <s id="bundle-was"></s>
+            <b id="bundle-price"></b>
+          </span>
+          <span class="bundle-cta" id="bundle-cta">Buy bundle</span>
+        </span>
+      </button>
+      <div class="shop-head">
+        <strong>Burrowby Shop</strong>
+        <span>XRPL Testnet · test XRP</span>
+      </div>
+      <div class="shop-grid">
+        <article class="shop-item" data-item="pickaxe">
+          <h2>Pickaxe</h2>
+          <p class="shop-tag">Clears a row</p>
+          <div class="shop-icon"><img src="assets/booster-pickaxe.png" alt=""><span class="qty">x1</span></div>
+          <p class="owned" id="own-pick">Owned 0</p>
+          <button class="price-row buy-btn" data-item="pickaxe" type="button"><img src="assets/gem-crystal.png" alt=""><span id="price-pick"></span></button>
+          <div class="purchased hidden"><span class="check">✓</span> Purchased!</div>
+        </article>
+        <article class="shop-item" data-item="drill">
+          <h2>Drill</h2>
+          <p class="shop-tag">Clears a column</p>
+          <div class="shop-icon"><img src="assets/booster-drill.png" alt=""><span class="qty">x1</span></div>
+          <p class="owned" id="own-drill">Owned 0</p>
+          <button class="price-row buy-btn" data-item="drill" type="button"><img src="assets/gem-crystal.png" alt=""><span id="price-drill"></span></button>
+          <div class="purchased hidden"><span class="check">✓</span> Purchased!</div>
+        </article>
+        <article class="shop-item" data-item="dynamite">
+          <h2>Dynamite</h2>
+          <p class="shop-tag">3x3 blast</p>
+          <div class="shop-icon"><img src="assets/booster-dynamite.png" alt=""><span class="qty">x1</span></div>
+          <p class="owned" id="own-dyn">Owned 0</p>
+          <button class="price-row buy-btn" data-item="dynamite" type="button"><img src="assets/gem-crystal.png" alt=""><span id="price-dyn"></span></button>
+          <div class="purchased hidden"><span class="check">✓</span> Purchased!</div>
+        </article>
+        <article class="shop-item" data-item="life">
+          <h2>Extra Life</h2>
+          <p class="shop-tag">+1 life</p>
+          <div class="shop-icon life-icon"><span aria-hidden="true">♥</span><span class="qty">x1</span></div>
+          <p class="owned" id="own-lives">Lives 5/5</p>
+          <button class="price-row buy-btn" data-item="life" type="button"><img src="assets/gem-crystal.png" alt=""><span id="price-life"></span></button>
+          <div class="purchased hidden"><span class="check">✓</span> Purchased!</div>
+        </article>
+      </div>
+      <p class="fine" id="shop-status"></p>
       <div id="pay-box" class="hidden">
         <p class="fine">Scan with Xaman or open the sign request. Items are granted only after the testnet payment is verified.</p>
         <div id="pay-qr"></div>
         <a class="btn secondary" id="pay-deeplink" href="#" target="_blank" rel="noopener">Open in Xaman</a>
       </div>
     </div>
-    <button class="btn" id="btn-start-level" type="button">Start Level 12</button>
+    <button class="btn play-pin" id="btn-start-level" type="button">PLAY</button>
   </section>
 
   <section class="screen" id="screen-settings" aria-label="Settings">
@@ -139,6 +205,7 @@
         <label for="sfx-volume">Sound effects <span id="sfx-volume-val">85%</span></label>
         <input id="sfx-volume" type="range" min="0" max="100" value="85">
       </div>
+      <p class="fine" id="guest-save-note">Guest progress saves on this device. You can upgrade to Apple or Google later without losing it. Account progress saves to the cloud once sign-in is configured.</p>
       <div class="stack">
         <button class="btn secondary" id="open-legal" type="button">Legal</button>
         <button class="btn secondary" id="open-account" type="button">Account</button>
@@ -189,6 +256,7 @@
 <audio id="story-music" src="assets/sfx-ambience.mp3" loop preload="auto"></audio>
 <script src="config.js"></script>
 <script src="levels/levels.js"></script>
+<script src="levels/rules.js"></script>
 <script src="shell.js"></script>
 </body>
 </html>

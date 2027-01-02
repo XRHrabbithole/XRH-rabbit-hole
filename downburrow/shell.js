@@ -21,11 +21,15 @@
     amethyst: "assets/gem-amethyst.png",
     crystal: "assets/gem-crystal.png"
   };
+  const GEM_INDEX = { sapphire: 0, amethyst: 1, ruby: 2, amber: 3, emerald: 4, crystal: 5 };
+  const GEM_SRC = ["assets/gem-teal.png", "assets/gem-amethyst.png", "assets/gem-ruby.png", "assets/gem-amber.png", "assets/gem-emerald.png", "assets/gem-crystal.png"];
+  const TUT_MASK = ["#####", "#####", "#####", "#####", "#####"];
   const TUTORIAL = [
     {
-      title: "Swap two neighboring gems to make a line of 3.",
+      title: "Drag the glowing gem down to make a line of 3.",
       goal: "Match 3",
       moves: 8,
+      guided: true,
       board: [
         ["ruby", "sapphire", "ruby", "amber", "crystal"],
         ["emerald", "ruby", "amber", "crystal", "sapphire"],
@@ -37,51 +41,56 @@
       need: "match3"
     },
     {
-      title: "A match of 4 in a row creates a Pickaxe. It clears a whole row.",
+      title: "Drag the amber down. A match of 4 makes a Pickaxe.",
       goal: "Make a Pickaxe",
       moves: 6,
+      guided: true,
       board: [
-        ["ruby", "ruby", "sapphire", "ruby", "emerald"],
-        ["sapphire", "emerald", "amber", "crystal", "amethyst"],
-        ["emerald", "amber", "crystal", "amethyst", "sapphire"],
-        ["amber", "crystal", "amethyst", "sapphire", "emerald"],
-        ["crystal", "amethyst", "sapphire", "emerald", "amber"]
-      ],
-      hint: [[0, 2], [0, 3]],
-      need: "pickaxe"
-    },
-    {
-      title: "An L or T match creates a Drill. It bores down a column.",
-      goal: "Make a Drill",
-      moves: 6,
-      board: [
-        ["ruby", "sapphire", "emerald", "amber", "crystal"],
-        ["ruby", "emerald", "amber", "crystal", "sapphire"],
-        ["sapphire", "ruby", "ruby", "emerald", "amber"],
-        ["emerald", "amber", "crystal", "sapphire", "ruby"],
-        ["amber", "crystal", "sapphire", "ruby", "emerald"]
-      ],
-      hint: [[0, 2], [1, 2]],
-      need: "drill"
-    },
-    {
-      title: "A match of 5 creates Dynamite. It blasts a 3 by 3 area.",
-      goal: "Make Dynamite",
-      moves: 6,
-      board: [
-        ["ruby", "ruby", "sapphire", "ruby", "ruby"],
+        ["ruby", "ruby", "amber", "ruby", "emerald"],
         ["sapphire", "emerald", "ruby", "crystal", "amethyst"],
         ["emerald", "amber", "crystal", "amethyst", "sapphire"],
         ["amber", "crystal", "amethyst", "sapphire", "emerald"],
         ["crystal", "amethyst", "sapphire", "emerald", "amber"]
       ],
-      hint: [[0, 2], [1, 2]],
+      hint: [[2, 0], [2, 1]],
+      need: "pickaxe"
+    },
+    {
+      title: "Drag the sapphire down. An L or T makes a Drill.",
+      goal: "Make a Drill",
+      moves: 6,
+      guided: true,
+      board: [
+        ["amber", "ruby", "emerald", "crystal", "sapphire"],
+        ["crystal", "ruby", "amber", "sapphire", "emerald"],
+        ["ruby", "sapphire", "ruby", "emerald", "amber"],
+        ["emerald", "ruby", "crystal", "sapphire", "crystal"],
+        ["crystal", "emerald", "sapphire", "amber", "emerald"]
+      ],
+      hint: [[1, 2], [1, 3]],
+      need: "drill"
+    },
+    {
+      title: "Drag the amber down. A match of 5 makes Dynamite.",
+      goal: "Make Dynamite",
+      moves: 6,
+      guided: true,
+      board: [
+        ["ruby", "ruby", "amber", "ruby", "ruby"],
+        ["sapphire", "emerald", "ruby", "crystal", "amethyst"],
+        ["emerald", "amber", "crystal", "amethyst", "sapphire"],
+        ["amber", "crystal", "amethyst", "sapphire", "emerald"],
+        ["crystal", "amethyst", "sapphire", "emerald", "amber"]
+      ],
+      hint: [[2, 0], [2, 1]],
       need: "dynamite"
     },
     {
-      title: "Every swap costs a move. Plan matches so you still have moves left.",
-      goal: "Moves",
-      moves: 5,
+      title: "Each match costs a move. Collect 6 rubies before moves run out.",
+      goal: "Moves and goals",
+      moves: 8,
+      guided: false,
+      goals: { collect: [{ gem: 2, count: 6 }] },
       board: [
         ["ruby", "sapphire", "ruby", "amber", "crystal"],
         ["emerald", "ruby", "amber", "crystal", "sapphire"],
@@ -89,13 +98,14 @@
         ["crystal", "amber", "sapphire", "ruby", "emerald"],
         ["sapphire", "crystal", "emerald", "amethyst", "amber"]
       ],
-      hint: [[1, 0], [1, 1]],
-      need: "moves"
+      hint: null,
+      need: "goals"
     },
     {
-      title: "Each stage has a goal. Level 12 asks you to break stone, gather amber, clear roots and soot, free the imps, and dig out the opal.",
-      goal: "Goals",
-      moves: 18,
+      title: "Tap Pickaxe, then tap a gem. Held boosters clear a tile.",
+      goal: "Held booster",
+      moves: 6,
+      guided: false,
       board: [
         ["ruby", "sapphire", "emerald", "amber", "crystal"],
         ["sapphire", "emerald", "amber", "crystal", "amethyst"],
@@ -104,7 +114,7 @@
         ["crystal", "amethyst", "sapphire", "emerald", "amber"]
       ],
       hint: null,
-      need: "goals"
+      need: "booster"
     }
   ];
 
@@ -424,6 +434,10 @@
         $("map-lives").textContent = "Lives " + save.lives;
         $("map-life-timer").textContent = lifeLabel();
       }
+      if ($("screen-prelevel").classList.contains("active")) {
+        $("pre-lives-count").textContent = String(save.lives);
+        $("pre-life-timer").textContent = lifeLabel();
+      }
     }, 1000);
   }
 
@@ -523,26 +537,59 @@
     }
   }
 
-  function cloneBoard(src) {
-    return src.map((row) => row.slice());
+  let tutState = null;
+  let tutBusy = false;
+  let tutArmed = false;
+  let tutPointer = null;
+  let tutReady = false;
+  let handTimer = 0;
+
+  function makeTutState(step) {
+    const level = { id: 90 + tutorialIndex, moves: step.moves, colors: 6, mask: TUT_MASK, goals: step.goals || {}, place: {} };
+    const state = DownburrowRules.createState(level, 40 + tutorialIndex);
+    for (let y = 0; y < 5; y++) {
+      for (let x = 0; x < 5; x++) {
+        state.board[y][x].gem = GEM_INDEX[step.board[y][x]];
+        state.board[y][x].special = null;
+        state.board[y][x].obstacle = null;
+      }
+    }
+    state.moves = step.moves;
+    state.collected = {};
+    return state;
   }
 
   function startTutorial() {
     tutorialIndex = 0;
+    tutReady = false;
     loadTutorialStep();
   }
 
   function loadTutorialStep() {
     const step = TUTORIAL[tutorialIndex];
-    tutBoard = cloneBoard(step.board);
+    tutState = makeTutState(step);
     tutSelected = null;
     tutMoves = step.moves;
-    tutSolved = step.need === "goals";
+    tutSolved = false;
+    tutArmed = false;
+    tutBusy = false;
     $("tutorial-copy").textContent = step.title;
     $("tutorial-step").textContent = "Step " + (tutorialIndex + 1) + " of " + TUTORIAL.length;
-    $("tutorial-goal").textContent = step.goal + " · Moves " + tutMoves;
-    $("tutorial-next").classList.toggle("hidden", !tutSolved);
+    $("tutorial-goal").textContent = goalLabel(step);
+    $("tutorial-next").classList.add("hidden");
+    $("tutorial-next").textContent = "Next";
+    $("tut-boosters").classList.toggle("hidden", step.need !== "booster");
+    $("tut-boosters").querySelector(".tut-boost").classList.remove("armed");
     renderTutorial();
+    startHand();
+  }
+
+  function goalLabel(step) {
+    if (step.need === "goals") {
+      const have = Math.min(6, (tutState && tutState.collected[2]) || 0);
+      return "Ruby " + have + "/6 · Moves " + Math.max(0, tutState ? tutState.moves : step.moves);
+    }
+    return step.goal + " · Moves " + Math.max(0, tutState ? tutState.moves : step.moves);
   }
 
   function renderTutorial() {
@@ -558,121 +605,226 @@
         btn.dataset.y = String(y);
         if (tutSelected && tutSelected[0] === x && tutSelected[1] === y) btn.classList.add("selected");
         if (step.hint && step.hint.some((p) => p[0] === x && p[1] === y)) btn.classList.add("hint");
-        const gem = tutBoard[y][x];
-        if (gem) {
+        const cell = tutState.board[y][x];
+        if (cell.gem != null) {
           const img = document.createElement("img");
-          img.src = GEMS[gem] || GEMS.ruby;
-          img.alt = gem;
+          img.src = GEM_SRC[cell.gem] || GEM_SRC[2];
+          img.alt = "gem";
           btn.appendChild(img);
         }
-        btn.addEventListener("click", () => onTutTap(x, y));
+        if (cell.special) {
+          const badge = document.createElement("img");
+          badge.src = cell.special === "pickaxe" ? "assets/booster-pickaxe.png" : cell.special === "drill" ? "assets/booster-drill.png" : "assets/booster-dynamite.png";
+          badge.alt = cell.special;
+          badge.style.position = "absolute";
+          badge.style.width = "42%";
+          btn.style.position = "relative";
+          btn.appendChild(badge);
+        }
         board.appendChild(btn);
       }
     }
+  }
+
+  function cellFromPoint(x, y) {
+    const el = document.elementFromPoint(x, y);
+    const cell = el && el.closest ? el.closest(".tut-cell") : null;
+    if (!cell) return null;
+    return [Number(cell.dataset.x), Number(cell.dataset.y)];
   }
 
   function neighbors(a, b) {
     return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;
   }
 
-  function onTutTap(x, y) {
-    if (tutSolved) return;
-    if (!tutSelected) {
-      tutSelected = [x, y];
+  function sameHint(a, b, hint) {
+    if (!hint) return false;
+    const one = hint[0], two = hint[1];
+    return (a[0] === one[0] && a[1] === one[1] && b[0] === two[0] && b[1] === two[1])
+      || (a[0] === two[0] && a[1] === two[1] && b[0] === one[0] && b[1] === one[1]);
+  }
+
+  function shakeBoard() {
+    const board = $("tutorial-board");
+    board.classList.remove("shake");
+    void board.offsetWidth;
+    board.classList.add("shake");
+  }
+
+  function hasSpecial(kind) {
+    for (let y = 0; y < tutState.rows; y++) {
+      for (let x = 0; x < tutState.cols; x++) if (tutState.board[y][x].special === kind) return true;
+    }
+    return false;
+  }
+
+  function markSolved(copy) {
+    tutSolved = true;
+    stopHand();
+    $("tutorial-copy").textContent = copy;
+    $("tutorial-next").classList.remove("hidden");
+  }
+
+  function checkStepSolved() {
+    const need = TUTORIAL[tutorialIndex].need;
+    if (need === "match3") markSolved("Nice. Three matching gems clear.");
+    if (need === "pickaxe" && hasSpecial("pickaxe")) markSolved("That match of 4 made a Pickaxe.");
+    if (need === "drill" && hasSpecial("drill")) markSolved("That L or T made a Drill.");
+    if (need === "dynamite" && hasSpecial("dynamite")) markSolved("That match of 5 made Dynamite.");
+    if (need === "goals" && (tutState.collected[2] || 0) >= 6) markSolved("Goal done, and you still had moves.");
+    if (need === "pickaxe" && !hasSpecial("pickaxe")) shakeBoard();
+    if (need === "drill" && !hasSpecial("drill")) shakeBoard();
+    if (need === "dynamite" && !hasSpecial("dynamite")) shakeBoard();
+  }
+
+  function bounceSwap(x1, y1, x2, y2) {
+    tutBusy = true;
+    const a = $("tutorial-board").querySelector('.tut-cell[data-x="' + x1 + '"][data-y="' + y1 + '"]');
+    const b = $("tutorial-board").querySelector('.tut-cell[data-x="' + x2 + '"][data-y="' + y2 + '"]');
+    if (a && b) {
+      const horizontal = y1 === y2;
+      a.style.transform = horizontal ? "translateX(70%)" : "translateY(70%)";
+      b.style.transform = horizontal ? "translateX(-70%)" : "translateY(-70%)";
+    }
+    setTimeout(() => {
+      if (a) a.style.transform = "";
+      if (b) b.style.transform = "";
+      tutBusy = false;
       renderTutorial();
+    }, 180);
+  }
+
+  function tryTutSwap(x1, y1, x2, y2) {
+    if (tutSolved || tutBusy || !tutState) return;
+    const step = TUTORIAL[tutorialIndex];
+    if (!neighbors([x1, y1], [x2, y2])) {
+      shakeBoard();
       return;
     }
-    if (tutSelected[0] === x && tutSelected[1] === y) {
+    if (step.guided && !sameHint([x1, y1], [x2, y2], step.hint)) {
+      shakeBoard();
       tutSelected = null;
       renderTutorial();
       return;
     }
-    if (!neighbors(tutSelected, [x, y])) {
-      tutSelected = [x, y];
+    if (!DownburrowRules.canSwap(tutState, x1, y1, x2, y2)) {
+      bounceSwap(x1, y1, x2, y2);
+      tutSelected = null;
+      return;
+    }
+    DownburrowRules.applyMove(tutState, [x1, y1, x2, y2]);
+    tutSelected = null;
+    tutMoves = tutState.moves;
+    $("tutorial-goal").textContent = goalLabel(step);
+    renderTutorial();
+    if (step.guided) checkStepSolved();
+    else if (step.need === "goals") {
+      if ((tutState.collected[2] || 0) >= 6) markSolved("Goal done, and you still had moves.");
+      else if (tutState.moves <= 0) {
+        toast("Moves ran out. Try the goal again.");
+        loadTutorialStep();
+      }
+    }
+  }
+
+  function useTutBooster(x, y) {
+    if (!tutArmed || tutSolved) return;
+    const cell = tutState.board[y][x];
+    cell.gem = null;
+    cell.special = null;
+    tutState.moves -= 1;
+    DownburrowRules.settle(tutState);
+    tutArmed = false;
+    $("tut-boosters").querySelector(".tut-boost").classList.remove("armed");
+    $("tutorial-goal").textContent = goalLabel(TUTORIAL[tutorialIndex]);
+    renderTutorial();
+    markSolved("You're ready!");
+    $("tutorial-next").textContent = "To the map";
+    tutReady = true;
+  }
+
+  function onTutPointerDown(ev) {
+    if (tutBusy || tutSolved) return;
+    const cell = cellFromPoint(ev.clientX, ev.clientY);
+    if (!cell) return;
+    tutPointer = { x: ev.clientX, y: ev.clientY, cell: cell };
+  }
+
+  function onTutPointerUp(ev) {
+    if (!tutPointer || tutBusy) return;
+    const start = tutPointer;
+    tutPointer = null;
+    const end = cellFromPoint(ev.clientX, ev.clientY) || start.cell;
+    const step = TUTORIAL[tutorialIndex];
+    if (step.need === "booster" && tutArmed) {
+      useTutBooster(end[0], end[1]);
+      return;
+    }
+    const dx = ev.clientX - start.x;
+    const dy = ev.clientY - start.y;
+    if (Math.hypot(dx, dy) > 18) {
+      const target = Math.abs(dx) > Math.abs(dy)
+        ? [start.cell[0] + (dx > 0 ? 1 : -1), start.cell[1]]
+        : [start.cell[0], start.cell[1] + (dy > 0 ? 1 : -1)];
+      if (target[0] < 0 || target[1] < 0 || target[0] > 4 || target[1] > 4) { shakeBoard(); return; }
+      tryTutSwap(start.cell[0], start.cell[1], target[0], target[1]);
+      return;
+    }
+    if (!tutSelected) {
+      tutSelected = start.cell;
       renderTutorial();
       return;
     }
-    swapTut(tutSelected[0], tutSelected[1], x, y);
-  }
-
-  function swapTut(x1, y1, x2, y2) {
-    const tmp = tutBoard[y1][x1];
-    tutBoard[y1][x1] = tutBoard[y2][x2];
-    tutBoard[y2][x2] = tmp;
-    tutSelected = null;
-    tutMoves -= 1;
-    const result = analyzeBoard(tutBoard);
-    const need = TUTORIAL[tutorialIndex].need;
-    if (need === "match3" && result.maxRun >= 3) tutSolved = true;
-    if (need === "pickaxe" && result.maxRun >= 4 && !result.hasLT) tutSolved = true;
-    if (need === "drill" && result.hasLT) tutSolved = true;
-    if (need === "dynamite" && result.maxRun >= 5) tutSolved = true;
-    if (need === "moves" && result.maxRun >= 3) tutSolved = true;
-    if (!tutSolved && tutMoves <= 0) {
-      toast("Try the highlighted swap.");
-      loadTutorialStep();
+    if (tutSelected[0] === start.cell[0] && tutSelected[1] === start.cell[1]) {
+      tutSelected = null;
+      renderTutorial();
       return;
     }
-    if (tutSolved) {
-      $("tutorial-copy").textContent = successCopy(need);
-      $("tutorial-next").classList.remove("hidden");
+    if (!neighbors(tutSelected, start.cell)) {
+      tutSelected = start.cell;
+      renderTutorial();
+      return;
     }
-    $("tutorial-goal").textContent = TUTORIAL[tutorialIndex].goal + " · Moves " + Math.max(0, tutMoves);
-    renderTutorial();
+    tryTutSwap(tutSelected[0], tutSelected[1], start.cell[0], start.cell[1]);
   }
 
-  function successCopy(need) {
-    if (need === "match3") return "Nice. Three matching gems clear and new gems fall in.";
-    if (need === "pickaxe") return "That match of 4 made a Pickaxe. Tap it later to clear a row.";
-    if (need === "drill") return "That L or T made a Drill. It bores a column.";
-    if (need === "dynamite") return "That match of 5 made Dynamite. It blasts a 3 by 3 area.";
-    if (need === "moves") return "Good. Watch the move count. When moves run out, the stage ends.";
-    return "Goals sit above the board. Clear them before you run out of moves.";
+  function startHand() {
+    stopHand();
+    const step = TUTORIAL[tutorialIndex];
+    const hand = $("tut-hand");
+    if (!step.guided || !step.hint) {
+      hand.hidden = true;
+      return;
+    }
+    hand.hidden = false;
+    const place = (p) => {
+      const cell = $("tutorial-board").querySelector('.tut-cell[data-x="' + p[0] + '"][data-y="' + p[1] + '"]');
+      const wrap = $("tutorial-board-wrap").getBoundingClientRect();
+      const r = cell.getBoundingClientRect();
+      hand.style.left = (r.left - wrap.left + r.width / 2 - 21) + "px";
+      hand.style.top = (r.top - wrap.top + r.height / 2 - 28) + "px";
+    };
+    let atEnd = false;
+    place(step.hint[0]);
+    handTimer = setInterval(() => {
+      atEnd = !atEnd;
+      hand.style.transition = "left 0.7s ease, top 0.7s ease";
+      place(atEnd ? step.hint[1] : step.hint[0]);
+    }, 900);
   }
 
-  function analyzeBoard(board) {
-    let maxRun = 0;
-    let hasLT = false;
-    const runs = [];
-    for (let y = 0; y < 5; y++) {
-      let x = 0;
-      while (x < 5) {
-        let n = 1;
-        while (x + n < 5 && board[y][x] && board[y][x] === board[y][x + n]) n++;
-        if (n >= 3) {
-          maxRun = Math.max(maxRun, n);
-          runs.push({ dir: "h", x, y, n, gem: board[y][x] });
-        }
-        x += n;
-      }
-    }
-    for (let x = 0; x < 5; x++) {
-      let y = 0;
-      while (y < 5) {
-        let n = 1;
-        while (y + n < 5 && board[y][x] && board[y][x] === board[y + n][x]) n++;
-        if (n >= 3) {
-          maxRun = Math.max(maxRun, n);
-          runs.push({ dir: "v", x, y, n, gem: board[y][x] });
-        }
-        y += n;
-      }
-    }
-    for (const h of runs.filter((r) => r.dir === "h")) {
-      for (const v of runs.filter((r) => r.dir === "v" && r.gem === h.gem)) {
-        const hx1 = h.x, hx2 = h.x + h.n - 1;
-        const vy1 = v.y, vy2 = v.y + v.n - 1;
-        if (v.x >= hx1 && v.x <= hx2 && h.y >= vy1 && h.y <= vy2) hasLT = true;
-      }
-    }
-    return { maxRun, hasLT };
+  function stopHand() {
+    clearInterval(handTimer);
+    const hand = $("tut-hand");
+    if (hand) hand.hidden = true;
   }
 
   function nextTutorial() {
-    if (tutorialIndex >= TUTORIAL.length - 1) {
+    if (tutReady || tutorialIndex >= TUTORIAL.length - 1 && tutSolved) {
       save.tutorialCompleted = true;
       save.checkpoint = "map";
       persist();
+      stopHand();
       showScreen("map");
       return;
     }
@@ -804,6 +956,46 @@
     return (Number(drops) / 1000000).toFixed(2).replace(/\.00$/, "") + " test XRP";
   }
 
+  function shopPrices() {
+    return (CONFIG.shop && CONFIG.shop.pricesDrops) || {};
+  }
+
+  function bundleSumDrops() {
+    const prices = shopPrices();
+    return Number(prices.pickaxe || 1000000) + Number(prices.drill || 1500000) + Number(prices.dynamite || 2000000) + 2 * Number(prices.life || 500000);
+  }
+
+  function bundlePriceDrops() {
+    const shop = CONFIG.shop || {};
+    const rate = Number(shop.xrpUsdRate || 2.5);
+    const discountUsd = Number(shop.bundleDiscountUsd || 1);
+    const discountDrops = rate > 0 ? Math.round((discountUsd / rate) * 1000000) : 0;
+    const raw = Math.max(0, bundleSumDrops() - discountDrops);
+    return Math.round(raw / 10000) * 10000;
+  }
+
+  function goalChips(level) {
+    const g = level.goals || {};
+    const chips = [];
+    const gems = [
+      ["assets/gem-teal.png", "Teal"],
+      ["assets/gem-amethyst.png", "Amethyst"],
+      ["assets/gem-ruby.png", "Ruby"],
+      ["assets/gem-amber.png", "Amber"],
+      ["assets/gem-emerald.png", "Emerald"]
+    ];
+    if (g.collect) g.collect.forEach((item) => chips.push({ icon: gems[item.gem][0], label: String(item.count), name: gems[item.gem][1] }));
+    if (g.amber) chips.push({ icon: "assets/gem-amber.png", label: String(g.amber), name: "Amber" });
+    if (g.stones) chips.push({ icon: "assets/blockers/blocker-hard-stone.webp", label: String(g.stones), name: "Hard stone" });
+    if (g.roots) chips.push({ icon: "assets/blockers/blocker-roots.webp", label: String(g.roots), name: "Roots" });
+    if (g.soot) chips.push({ icon: "assets/blockers/blocker-soot.webp", label: String(g.soot), name: "Soot" });
+    if (g.imps) chips.push({ icon: "assets/soot-imp.png", label: String(g.imps), name: "Soot Imps" });
+    if (g.opal) chips.push({ icon: "assets/blockers/blocker-opal.webp", label: "1", name: "Opal" });
+    return chips;
+  }
+
+  let purchasedItem = "";
+
   function currentLevelDef() {
     const id = save.currentLevel || 1;
     const levels = window.DOWNBURROW_LEVELS || [];
@@ -828,28 +1020,64 @@
   function renderPrelevel() {
     regenLives();
     const level = currentLevelDef();
-    const title = document.querySelector("#screen-prelevel .goal-card h1");
-    const lines = document.querySelectorAll("#screen-prelevel .goal-card p");
-    if (title) title.textContent = "Level " + level.id + " · " + level.name;
-    if (lines[0]) lines[0].textContent = level.id === 12 ? "Three stages: Topsoil, Bedrock, then the Cavern." : "Area " + level.area + " of Burrowby.";
-    if (lines[1]) lines[1].textContent = goalSummary(level);
-    $("btn-start-level").textContent = "Start Level " + level.id;
-    const prices = (CONFIG.shop && CONFIG.shop.pricesDrops) || {};
+    const areaBg = {
+      1: "bg-01-mine-mouth",
+      2: "bg-02-market-row",
+      3: "bg-03-headframe",
+      4: "bg-04-lantern-lane",
+      5: "bg-05-burrowby-gate"
+    };
+    const cleared = (save.clearedLevels || []).includes(level.id);
+    const bg = "assets/backgrounds/" + (areaBg[level.area] || areaBg[1]) + (cleared ? "-clean" : "-sooty") + ".webp";
+    $("screen-prelevel").style.backgroundImage = 'linear-gradient(180deg, rgba(8,16,28,0.28), rgba(8,16,28,0.78)), url("' + bg + '")';
+    $("pre-level-num").textContent = "Level " + level.id;
+    $("pre-level-name").textContent = level.name || ("Level " + level.id);
+    const goals = $("pre-goals");
+    goals.innerHTML = "";
+    goalChips(level).forEach((chip) => {
+      const el = document.createElement("span");
+      el.className = "pre-goal";
+      el.title = chip.name;
+      const img = document.createElement("img");
+      img.src = chip.icon;
+      img.alt = chip.name;
+      const count = document.createElement("b");
+      count.textContent = chip.label;
+      el.appendChild(img);
+      el.appendChild(count);
+      goals.appendChild(el);
+    });
+    $("pre-moves").textContent = level.moves + (level.stages === 3 ? " moves · 3 stages" : " moves");
+    const stars = level.stars || [3, 6];
+    $("pre-stars").textContent = "★ clear · ★★ " + stars[0] + " left · ★★★ " + stars[1] + " left";
+    $("btn-start-level").textContent = "PLAY";
+    const prices = shopPrices();
     $("price-pick").textContent = dropsToXrp(prices.pickaxe || "1000000");
     $("price-drill").textContent = dropsToXrp(prices.drill || "1500000");
     $("price-dyn").textContent = dropsToXrp(prices.dynamite || "2000000");
     $("price-life").textContent = dropsToXrp(prices.life || "500000");
-    $("own-pick").textContent = "· owned " + save.boosters.pickaxe;
-    $("own-drill").textContent = "· owned " + save.boosters.drill;
-    $("own-dyn").textContent = "· owned " + save.boosters.dynamite;
-    $("own-lives").textContent = "· " + save.lives + "/" + MAX_LIVES;
+    $("bundle-was").textContent = dropsToXrp(bundleSumDrops());
+    $("bundle-price").textContent = dropsToXrp(bundlePriceDrops());
+    $("own-pick").textContent = "Owned " + save.boosters.pickaxe;
+    $("own-drill").textContent = "Owned " + save.boosters.drill;
+    $("own-dyn").textContent = "Owned " + save.boosters.dynamite;
+    $("own-lives").textContent = "Lives " + save.lives + "/" + MAX_LIVES;
+    $("pre-lives-count").textContent = String(save.lives);
+    $("pre-life-timer").textContent = lifeLabel();
     $("pre-lives-note").textContent = save.lives > 0
-      ? "Lives: " + save.lives + " of " + MAX_LIVES + ". Next life: " + lifeLabel() + "."
+      ? "Next life: " + lifeLabel() + "."
       : "You are out of lives. Wait for a life to refill, or buy one with test XRP.";
     $("btn-start-level").disabled = save.lives <= 0;
+    document.querySelectorAll(".shop-item").forEach((card) => {
+      const bought = card.dataset.item === purchasedItem;
+      card.classList.toggle("purchased-state", bought);
+      const mark = card.querySelector(".purchased");
+      if (mark) mark.classList.toggle("hidden", !bought);
+    });
+    $("bundle-cta").textContent = purchasedItem === "bundle" ? "Purchased!" : "Buy bundle";
     $("shop-status").textContent = workerUrl()
-      ? "Checkout uses XRPL Testnet through the Downburrow Worker."
-      : "Xaman checkout needs the Cloudflare Worker and Xumm keys. Guest play of Level 12 still works.";
+      ? "Checkout uses XRPL Testnet through the Downburrow Worker. No real XRP is used."
+      : "Xaman checkout needs the Cloudflare Worker and Xumm keys. You can still play with the boosters you already have.";
     $("pay-box").classList.add("hidden");
   }
 
@@ -901,7 +1129,13 @@
         clearInterval(payPollId);
         if (data.status === "paid" && data.granted) {
           if (item === "life") save.lives = Math.min(MAX_LIVES, save.lives + 1);
-          else save.boosters[item] = (save.boosters[item] || 0) + 1;
+          else if (item === "bundle") {
+            save.boosters.pickaxe = (save.boosters.pickaxe || 0) + 1;
+            save.boosters.drill = (save.boosters.drill || 0) + 1;
+            save.boosters.dynamite = (save.boosters.dynamite || 0) + 1;
+            save.lives = Math.min(MAX_LIVES, save.lives + 2);
+          } else save.boosters[item] = (save.boosters[item] || 0) + 1;
+          purchasedItem = item;
           persist();
           renderPrelevel();
           toast("Payment verified on XRPL Testnet. Item added.");
@@ -927,7 +1161,7 @@
     const levelId = save.currentLevel || 1;
     save.checkpoint = "level" + levelId;
     persist();
-    location.href = levelId === 12 ? "level12.html?shell=1" : "play.html?level=" + levelId + "&shell=1";
+    location.href = "play.html?level=" + levelId + "&shell=1";
   }
 
   function syncSliders() {
@@ -971,6 +1205,13 @@
     $("tutorial-skip").addEventListener("click", skipStoryOrTutorial);
     $("story-next").addEventListener("click", finishStoryToTutorial);
     $("tutorial-next").addEventListener("click", nextTutorial);
+    $("tutorial-board").addEventListener("pointerdown", onTutPointerDown);
+    $("tutorial-board").addEventListener("pointerup", onTutPointerUp);
+    $("tut-boosters").querySelector(".tut-boost").addEventListener("click", () => {
+      if (TUTORIAL[tutorialIndex].need !== "booster" || tutSolved) return;
+      tutArmed = !tutArmed;
+      $("tut-boosters").querySelector(".tut-boost").classList.toggle("armed", tutArmed);
+    });
     $("pre-back").addEventListener("click", () => { save.checkpoint = "map"; persist(); showScreen("map"); });
     $("btn-start-level").addEventListener("click", startLevel);
     document.querySelectorAll(".buy-btn").forEach((btn) => {
@@ -1024,6 +1265,8 @@
     regenLives();
     const params = new URLSearchParams(location.search);
     const forced = params.get("screen");
+    if (params.get("level")) save.currentLevel = Math.max(1, Math.min(20, Number(params.get("level")) || 1));
+    if (params.get("purchased")) purchasedItem = params.get("purchased");
     if (forced && screens.includes(forced)) {
       if (forced === "story") startStory();
       else if (forced === "tutorial") { showScreen("tutorial"); startTutorial(); }

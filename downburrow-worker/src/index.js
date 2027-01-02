@@ -39,11 +39,21 @@ function configured(env, keys) {
 }
 
 function prices(env) {
+  const pickaxe = env.PRICE_PICKAXE_DROPS || "1000000";
+  const drill = env.PRICE_DRILL_DROPS || "1500000";
+  const dynamite = env.PRICE_DYNAMITE_DROPS || "2000000";
+  const life = env.PRICE_LIFE_DROPS || "500000";
+  const rate = Number(env.XRP_USD_RATE || "2.5");
+  const discountUsd = Number(env.BUNDLE_DISCOUNT_USD || "1");
+  const sum = Number(pickaxe) + Number(drill) + Number(dynamite) + 2 * Number(life);
+  const discount = rate > 0 ? Math.round((discountUsd / rate) * 1000000) : 0;
+  const bundle = Math.round(Math.max(0, sum - discount) / 10000) * 10000;
   return {
-    pickaxe: env.PRICE_PICKAXE_DROPS || "1000000",
-    drill: env.PRICE_DRILL_DROPS || "1500000",
-    dynamite: env.PRICE_DYNAMITE_DROPS || "2000000",
-    life: env.PRICE_LIFE_DROPS || "500000"
+    pickaxe,
+    drill,
+    dynamite,
+    life,
+    bundle: env.PRICE_BUNDLE_DROPS || String(bundle)
   };
 }
 

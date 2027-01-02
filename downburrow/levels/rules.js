@@ -189,7 +189,7 @@
     }
   }
 
-  function resolve(state) {
+  function resolve(state, pivot) {
     let guard = 0;
     let matches = findMatches(state);
     while (matches.length && guard++ < 30) {
@@ -200,7 +200,12 @@
         if (isLT(group)) special = "drill";
         else if (group.length >= 5) special = "dynamite";
         else if (group.length === 4) special = "pickaxe";
-        const spawn = group[0];
+        let spawn = group[0];
+        if (pivot) {
+          const hit = group.find((p) => p[0] === pivot[0] && p[1] === pivot[1]);
+          if (hit) spawn = hit;
+        }
+        const gemColor = at(state, spawn[0], spawn[1]).gem;
         group.forEach(([x, y]) => {
           cleared.add(y * state.cols + x);
           const c = at(state, x, y);
@@ -217,10 +222,11 @@
           const c = at(state, spawn[0], spawn[1]);
           if (!c.obstacle) {
             c.special = special;
-            c.gem = randomGem(state);
+            c.gem = gemColor != null ? gemColor : randomGem(state);
           }
         }
       });
+      pivot = null;
       const visited = new Set(cleared);
       specials.forEach((sp) => fireSpecial(state, sp.x, sp.y, sp.type, visited));
       fallAndFill(state);
@@ -387,7 +393,7 @@
       if (!b.obstacle) b.gem = null;
       fallAndFill(state);
     }
-    resolve(state);
+    resolve(state, [x2, y2]);
     if (state.sootSpread && !state.sootCleared && countObstacle(state, "soot") > 0) spreadSoot(state);
     if (!listMoves(state).length) forceMove(state);
     return true;
@@ -448,7 +454,7 @@
   }
 
   root.DownburrowRules = {
-    createState, listMoves, applyMove, settle, goalsMet, playOnce, countObstacle, clone, mulberry32
+    createState, listMoves, applyMove, settle, goalsMet, playOnce, countObstacle, clone, mulberry32, canSwap, findMatches
   };
   if (typeof module !== "undefined" && module.exports) module.exports = root.DownburrowRules;
 })(typeof window !== "undefined" ? window : globalThis);

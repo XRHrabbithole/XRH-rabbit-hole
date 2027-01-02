@@ -4,65 +4,2979 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Downburrow | XRH Media</title>
+<meta name="description" content="Dig deeper. Find Opalvale. Playable proof-of-concept of Level 12 from the mobile match-3 game Downburrow.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F1B2D'/><polygon points='16,3 27,11 27,21 16,29 5,21 5,11' fill='%232EC4C4' stroke='%23E8B04A' stroke-width='2'/></svg>">
-<link rel="stylesheet" href="play.css">
+<meta property="og:title" content="Downburrow - Level 12 Demo | XRH The Rabbit Hole">
+<meta property="og:description" content="Dig deeper. Find Opalvale. A polished playable slice of the cozy cave-digging match-3.">
+<meta property="og:url" content="https://xrhrabbithole.com/downburrow/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://xrhrabbithole.com/downburrow/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Downburrow - Level 12 Demo | XRH The Rabbit Hole">
+<meta name="twitter:description" content="Dig deeper. Find Opalvale. Play Level 12 of Downburrow right in your browser.">
+<meta name="twitter:image" content="https://xrhrabbithole.com/downburrow/assets/og.jpg">
+<style>
+:root {
+  --gold: #E8B04A;
+  --gold-dark: #9E6C1E;
+  --brown: #5A3A22;
+  --brown-deep: #2C1A0E;
+  --navy: #0F1B2D;
+  --teal: #2EC4C4;
+  --pink: #F2A7C3;
+  --cream: #F6EBD9;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%;
+  background: #08101C;
+  color: var(--cream);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#game-wrap {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--navy);
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.75);
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.hud-top {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  left: 0; right: 0;
+  padding: 8px 10px 4px;
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.hud-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#level-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--cream);
+  text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.top-btns {
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+.icon-btn {
+  width: 32px; height: 32px;
+  background: linear-gradient(180deg, #6E492D, #432815);
+  border: 2px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.55);
+}
+.icon-btn:active { transform: scale(0.93); }
+.hud-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: linear-gradient(180deg, rgba(66,42,24,0.92), rgba(34,20,11,0.94));
+  border: 2px solid rgba(232,176,74,0.85);
+  border-radius: 14px;
+  padding: 5px 11px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,235,190,0.2);
+  font-size: 13px;
+  font-weight: 800;
+}
+.hud-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.hud-moves { color: var(--cream); }
+.hud-moves .ico { color: var(--gold); font-size: 15px; }
+.hud-hearts { color: #FF5B6B; letter-spacing: 1px; font-size: 13px; }
+.hud-coins { color: var(--gold); }
+.hud-divider { width: 1px; height: 14px; background: rgba(232,176,74,0.35); }
+.goal-bar {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  background: rgba(15, 27, 45, 0.86);
+  border: 1.5px solid rgba(46, 196, 196, 0.85);
+  border-radius: 11px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cream);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  white-space: normal;
+  line-height: 1.3;
+}
+#goal-text { min-width: 0; }
+.goal-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 6px var(--teal);
+}
+
+.dig-meter {
+  position: absolute;
+  right: 8px;
+  width: 24px;
+  background: linear-gradient(90deg, #3A2313, #5A3A22 50%, #2D1A0D);
+  border: 2.5px solid var(--gold);
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 5;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.6), inset 0 0 6px rgba(0,0,0,0.7);
+  pointer-events: none;
+}
+.dig-fill {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 0%;
+  background: linear-gradient(180deg, #7FF7F7 0%, #2EC4C4 45%, #168C8C 100%);
+  box-shadow: 0 0 12px #2EC4C4;
+  transition: height 0.25s cubic-bezier(.22,1,.36,1);
+}
+.dig-ticks {
+  position: absolute;
+  inset: 6px 3px;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(246,235,217,0.28) 0px,
+    rgba(246,235,217,0.28) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+  pointer-events: none;
+}
+.dig-label {
+  position: absolute;
+  right: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  text-shadow: 0 1px 3px #000;
+  z-index: 5;
+  pointer-events: none;
+  width: 30px;
+  text-align: center;
+}
+
+.boosters {
+  position: absolute;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  left: 0; right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  z-index: 6;
+  pointer-events: none;
+}
+.boosters.side { justify-content: flex-end; padding-right: 8px; gap: 8px; }
+.boosters.side .boost-btn { width: 54px; height: 60px; border-radius: 12px; }
+.boosters.side .boost-btn img { width: 32px; height: 32px; }
+.boosters.compact .boost-btn { width: 58px; height: 56px; border-radius: 12px; }
+.boosters.compact .boost-btn img { width: 32px; height: 32px; }
+.boost-btn {
+  position: relative;
+  width: 68px; height: 68px;
+  background: linear-gradient(180deg, #6E492D, #3D2312);
+  border: 2.5px solid var(--gold);
+  border-radius: 14px;
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 4px 0 #261409, 0 6px 14px rgba(0,0,0,0.55);
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+.boost-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #261409; }
+.boost-btn img {
+  width: 40px; height: 40px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.65));
+  pointer-events: none;
+}
+.boost-btn .b-name {
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--cream);
+  letter-spacing: 0.2px;
+  margin-top: 1px;
+  pointer-events: none;
+}
+.boost-btn .count {
+  position: absolute;
+  top: -7px; right: -7px;
+  min-width: 22px; height: 22px;
+  padding: 0 5px;
+  background: linear-gradient(180deg, #F6C866, #D89425);
+  color: var(--navy);
+  border: 2px solid var(--brown-deep);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+  pointer-events: none;
+}
+.boost-btn.targeting {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(46,196,196,0.55), 0 0 18px var(--teal);
+  transform: translateY(-3px);
+}
+.boost-btn.empty {
+  opacity: 0.45;
+  filter: grayscale(0.5);
+}
+
+.footer {
+  position: absolute;
+  bottom: calc(3px + env(safe-area-inset-bottom, 0px));
+  left: 0; right: 0;
+  text-align: center;
+  font-size: 9.5px;
+  color: rgba(246,235,217,0.52);
+  z-index: 5;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 40%, rgba(15,27,45,0.72), rgba(8,14,26,0.92));
+  z-index: 20;
+  text-align: center;
+  padding: 22px;
+  backdrop-filter: blur(2px);
+}
+.overlay.hidden { display: none; }
+.overlay.complete-bg {
+  background: radial-gradient(circle at 50% 35%, rgba(15,27,45,0.38), rgba(8,14,26,0.84));
+  backdrop-filter: none;
+}
+.start-logo {
+  width: min(330px, 84vw);
+  height: auto;
+  filter: drop-shadow(0 8px 18px rgba(0,0,0,0.75)) drop-shadow(0 0 22px rgba(46,196,196,0.35));
+  margin-bottom: 4px;
+}
+.start-pip-wrap {
+  position: relative;
+  width: 126px;
+  margin: 8px 0 10px;
+  filter: drop-shadow(0 8px 16px rgba(0,0,0,0.7));
+  animation: pipBob 2.4s ease-in-out infinite;
+  overflow: visible;
+}
+.start-pip {
+  width: 126px;
+  height: auto;
+  display: block;
+  margin: 0;
+}
+.start-pip-wrap .start-pip {
+  transform-origin: 50% 100%;
+}
+@keyframes pipBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+.tagline {
+  color: var(--teal);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+  margin-bottom: 14px;
+}
+.modal-title {
+  font-size: clamp(28px, 7.5vw, 38px);
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 3px 0 var(--brown), 0 0 20px rgba(46,196,196,0.55);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.modal-sub {
+  font-size: 14px;
+  color: var(--cream);
+  opacity: 0.9;
+  margin-bottom: 14px;
+}
+.btn {
+  background: linear-gradient(180deg, #F6C866 0%, #E8B04A 55%, #C98921 100%);
+  color: var(--navy);
+  border: 2px solid #FFF0C4;
+  padding: 13px 38px;
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 900;
+  margin: 7px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--brown), 0 10px 20px rgba(0,0,0,0.5);
+  min-width: 215px;
+  letter-spacing: 0.3px;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 3px 0 var(--brown); }
+.btn.secondary {
+  background: linear-gradient(180deg, #5CE3E3 0%, #2EC4C4 60%, #198B8B 100%);
+  border-color: #C7FFFF;
+  box-shadow: 0 5px 0 #104E4E, 0 8px 18px rgba(0,0,0,0.45);
+}
+.btn.small {
+  padding: 10px 24px;
+  font-size: 15px;
+  min-width: 175px;
+}
+.btn.hidden { display: none; }
+.link {
+  color: var(--teal);
+  text-decoration: none;
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+}
+.link:hover { text-decoration: underline; }
+.stars {
+  font-size: 40px;
+  color: var(--gold);
+  text-shadow: 0 3px 0 var(--brown), 0 0 18px rgba(232,176,74,0.7);
+  margin: 6px 0 4px;
+  letter-spacing: 6px;
+}
+.coins-pop {
+  font-size: 26px;
+  color: var(--gold);
+  font-weight: 900;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+  margin-bottom: 12px;
+}
+.credits-note {
+  margin-top: 14px;
+  font-size: 11px;
+  color: rgba(246,235,217,0.65);
+}
+.stage-banner {
+  position: absolute;
+  left: 50%; top: 44%;
+  transform: translate(-50%, -50%) scale(0.9);
+  background: linear-gradient(180deg, rgba(66,42,24,0.95), rgba(34,20,11,0.97));
+  border: 2.5px solid var(--gold);
+  border-radius: 18px;
+  padding: 12px 24px;
+  color: var(--gold);
+  font-size: 20px;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: 0 2px 4px #000;
+  box-shadow: 0 8px 26px rgba(0,0,0,0.7), 0 0 22px rgba(46,196,196,0.45);
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+.stage-banner.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+#cavern-card-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: rgba(5, 10, 20, 0.66);
+  touch-action: none;
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+#cavern-card-overlay.hidden { display: none; }
+#cavern-card-overlay.fading { opacity: 0; }
+#cavern-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 24px 22px 22px;
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  background: var(--navy);
+  color: var(--cream);
+  text-align: center;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.7), 0 0 28px rgba(46,196,196,0.22), inset 0 0 0 4px rgba(90,58,34,0.45);
+  animation: cavernCardIn 0.2s ease-out;
+}
+@keyframes cavernCardIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+#cavern-card h2 {
+  color: var(--gold);
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  text-shadow: 0 3px 0 var(--brown);
+  margin-bottom: 20px;
+}
+#cavern-card ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  text-align: left;
+}
+#cavern-card li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--cream);
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+#cavern-card .cavern-icon {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#cavern-card .cavern-icon canvas {
+  width: 46px;
+  height: 46px;
+}
+.imp-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #6B472B, #472C18);
+  padding: 4px;
+}
+#cavern-card .imp-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cavern-dismiss {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(232,176,74,0.3);
+  color: var(--navy);
+  display: flex;
+  justify-content: center;
+}
+.cavern-dismiss span {
+  display: inline-block;
+  min-width: 200px;
+  padding: 11px 24px;
+  border-radius: 999px;
+  border: 2px solid #FFF0C4;
+  background: linear-gradient(180deg, #F6C866 0%, #E8B04A 55%, #C98921 100%);
+  box-shadow: 0 4px 0 var(--brown);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--navy);
+}
+@media (max-height: 700px) {
+  #cavern-card { padding: 20px 18px 18px; }
+  #cavern-card h2 { font-size: 23px; margin-bottom: 16px; }
+  #cavern-card ul { gap: 12px; }
+  #cavern-card li { font-size: 15px; gap: 12px; }
+  #cavern-card .cavern-icon { flex-basis: 42px; width: 42px; height: 42px; }
+  #cavern-card .cavern-icon canvas { width: 42px; height: 42px; }
+  .imp-icon { width: 42px; height: 42px; padding: 3px; }
+  .cavern-dismiss { margin-top: 16px; padding-top: 14px; }
+  .cavern-dismiss span { padding: 9px 22px; font-size: 15px; }
+}
+</style>
 </head>
 <body>
 <div id="game-wrap">
   <canvas id="c"></canvas>
+
   <div class="hud-top">
     <div class="hud-title-row">
-      <div id="level-label">Level 1</div>
+      <div id="level-label">Level 12 - Stage 1/3 Topsoil</div>
       <div class="top-btns">
-        <button class="icon-btn" id="map-btn" type="button">Map</button>
-        <button class="icon-btn" id="settings-btn" type="button">Settings</button>
+        <button class="icon-btn" id="mute-btn" aria-label="Mute or unmute audio" title="Mute">🔊</button>
+        <button class="icon-btn" id="pause-btn" aria-label="Pause game" title="Pause">❚❚</button>
       </div>
     </div>
     <div class="hud-banner">
-      <div class="hud-stat"><span>Moves</span> <strong id="moves">20</strong></div>
-      <div id="goal-bar" aria-label="Level goals"></div>
+      <div class="hud-stat hud-moves"><span class="ico">⇄</span><span id="moves">18</span></div>
+      <div class="hud-divider"></div>
+      <div class="hud-stat hud-hearts" id="hearts-wrap">♥♥♥</div>
+      <div class="hud-divider"></div>
+      <div class="hud-stat hud-coins">🪙 <span id="coins">1,250</span></div>
+    </div>
+    <div class="goal-bar" id="goal-panel"><span class="goal-dot"></span><span id="goal-text">Break 12 hard-stone</span></div>
+  </div>
+
+  <div class="dig-label" id="dig-label">DIG</div>
+  <div class="dig-meter" id="dig-meter">
+    <div class="dig-fill" id="dig-fill"></div>
+    <div class="dig-ticks"></div>
+  </div>
+
+  <div class="boosters">
+    <div class="boost-btn" data-type="pickaxe">
+      <img src="assets/booster-pickaxe.png" alt="Pickaxe">
+      <span class="b-name">Pickaxe</span>
+      <span class="count" id="b-pick">2</span>
+    </div>
+    <div class="boost-btn" data-type="dynamite">
+      <img src="assets/booster-dynamite.png" alt="Dynamite">
+      <span class="b-name">Dynamite</span>
+      <span class="count" id="b-dyn">1</span>
+    </div>
+    <div class="boost-btn" data-type="drill">
+      <img src="assets/booster-drill.png" alt="Drill">
+      <span class="b-name">Drill</span>
+      <span class="count" id="b-drill">1</span>
     </div>
   </div>
-  <div class="boosters">
-    <button class="boost-btn" data-type="pickaxe" type="button"><img src="assets/booster-pickaxe.png" alt=""><span>Pickaxe</span><b id="b-pick">2</b></button>
-    <button class="boost-btn" data-type="dynamite" type="button"><img src="assets/booster-dynamite.png" alt=""><span>Dynamite</span><b id="b-dyn">1</b></button>
-    <button class="boost-btn" data-type="drill" type="button"><img src="assets/booster-drill.png" alt=""><span>Drill</span><b id="b-drill">1</b></button>
-  </div>
-  <img class="pip" id="pip" src="assets/pip-front.webp" alt="Pip the rabbit miner">
-  <div class="footer">Downburrow · XRH Media</div>
-</div>
 
-<div id="intro-card" class="overlay hidden" role="dialog" aria-modal="true">
-  <div class="card">
-    <h2 id="intro-title">How to dig</h2>
-    <ul id="intro-lines"></ul>
-    <p class="dismiss">Tap anywhere to dig</p>
-  </div>
-</div>
+  <div class="stage-banner" id="stage-banner">Stage Clear!</div>
+  <div class="footer">Downburrow proof of concept - XRH Media · Sounds: Kenney (CC0)</div>
 
-<div id="win-screen" class="overlay hidden">
-  <div class="card">
-    <h2>LEVEL COMPLETE!</h2>
-    <p id="win-sub">Burrowby is a little cleaner.</p>
-    <img id="win-map-piece" class="win-map-piece hidden" src="assets/rewards/map-piece-opalvale.webp" alt="Opalvale map piece">
+  <div class="overlay" id="start-screen">
+    <img class="start-logo" src="assets/logo.png" alt="DOWNBURROW">
+    <div class="tagline">Dig deeper. Find Opalvale.</div>
+    <div class="start-pip-wrap" id="start-pip-wrap">
+      <canvas class="start-pip" id="start-pip-canvas" width="272" height="520" role="img" aria-label="Pip the rabbit miner"></canvas>
+    </div>
+    <button class="btn" id="start-btn">Tap to Dig</button>
+    <a class="link" href="https://xrhrabbithole.com/">← Back to XRH The Rabbit Hole</a>
+  </div>
+
+  <div class="overlay complete-bg hidden" id="complete-screen">
+    <div class="modal-title">LEVEL COMPLETE!</div>
+    <div class="modal-sub" id="complete-sub">Burrowby is a little cleaner.</div>
+    <img id="complete-map-piece" class="hidden" src="assets/rewards/map-piece-opalvale.webp" alt="Opalvale map piece" style="display:none;width:min(168px,58%);height:auto;margin:8px auto 10px;">
     <div class="stars" id="stars">★★★</div>
-    <button class="btn" id="win-map" type="button">Back to Burrowby</button>
-    <button class="btn secondary" id="win-retry" type="button">Play Again</button>
+    <div class="coins-pop" id="coins-award">+0 coins</div>
+    <button class="btn" id="again-btn">Play Again</button>
+    <a class="link" href="https://xrhrabbithole.com/">← Back to XRH The Rabbit Hole</a>
+  </div>
+
+  <div class="overlay hidden" id="out-screen">
+    <div class="modal-title">Out of Moves</div>
+    <div class="modal-sub" id="out-sub">The goals are still in the rock. Try the level again.</div>
+    <button class="btn" id="buy-moves">+5 Moves (100 coins)</button>
+    <button class="btn secondary" id="retry-btn">Retry (cost 1 heart)</button>
+  </div>
+
+  <div class="overlay hidden" id="pause-screen">
+    <div class="modal-title">Paused</div>
+    <button class="btn small" id="sound-toggle">Sound: ON</button>
+    <button class="btn small" id="music-toggle">Ambience: ON</button>
+    <button class="btn" id="resume-btn">Resume</button>
+    <button class="btn small hidden" id="pause-map-btn">Back to map</button>
+    <button class="btn small hidden" id="pause-settings-btn">Settings</button>
+    <div class="credits-note">Sounds: Kenney (CC0 1.0) · Art: XRH Media</div>
   </div>
 </div>
 
-<div id="fail-screen" class="overlay hidden">
-  <div class="card">
-    <h2>Out of Moves</h2>
-    <p>The goals are still in the rock. Try the level again.</p>
-    <button class="btn" id="fail-retry" type="button">Retry</button>
-    <button class="btn secondary" id="fail-map" type="button">Back to Burrowby</button>
+<div id="cavern-card-overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="cavern-card-title">
+  <div id="cavern-card">
+    <h2 id="cavern-card-title">Stage 3: The Cavern</h2>
+    <ul>
+      <li><span class="cavern-icon"><span class="imp-icon"><img src="assets/soot-imp.png" alt="Soot Imp"></span></span><span>Free the 2 Soot Imps by matching right next to them.</span></li>
+      <li><span class="cavern-icon"><canvas id="cavern-soot-icon" width="138" height="138" aria-label="Soot tile"></canvas></span><span>Clear every soot tile. Miss a turn and the soot spreads!</span></li>
+      <li><span class="cavern-icon"><canvas id="cavern-opal-icon" width="138" height="138" aria-label="Opal"></canvas></span><span>Dig out the opal at the bottom.</span></li>
+    </ul>
+    <div class="cavern-dismiss"><span>Tap anywhere to dig</span></div>
   </div>
 </div>
 
-<script src="config.js"></script>
 <script src="levels/levels.js"></script>
 <script src="levels/rules.js"></script>
-<script src="play.js"></script>
+<script>
+// ===================== CONFIG & ASSETS =====================
+const LEVEL_ID = Math.max(1, Math.min(20, Number(new URLSearchParams(location.search).get("level") || 12)));
+const LEVEL = (window.DOWNBURROW_LEVELS || []).find((item) => item.id === LEVEL_ID) || { id: 12, area: 3, name: "The Cavern Opal", moves: 18, colors: 5, stages: 3, stars: [3, 8], goals: {}, mask: null };
+const AREA_BG = { 1: "bg-01-mine-mouth", 2: "bg-02-market-row", 3: "bg-03-headframe", 4: "bg-04-lantern-lane", 5: "bg-05-burrowby-gate" };
+const AREA_FINALE = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20 };
+const MULTI_STAGE = LEVEL.stages === 3 || LEVEL.id === 12;
+let COLS = 8, ROWS = 8;
+const GEM_COLORS = ['#2EC4C4', '#A78BFA', '#E85D5D', '#E8B04A', '#3DDC97'];
+const CAVE = '#0F1B2D', GOLD = '#E8B04A', BROWN = '#5A3A22', TEAL = '#2EC4C4', PINK = '#F2A7C3', CREAM = '#F6EBD9';
+const STAGE_NAMES = ['', 'Topsoil', 'Bedrock', 'Cavern'];
+
+const canvas = document.getElementById('c');
+let ctx = canvas.getContext('2d');
+let dpr = 1, W = 0, H = 0, boardX = 0, boardY = 0, tile = 0;
+
+const IMG = {};
+const IMG_LIST = {
+  bg: 'assets/backgrounds/' + (AREA_BG[LEVEL.area] || 'bg-03-headframe') + '-sooty.webp',
+  stone: 'assets/blockers/blocker-hard-stone.webp',
+  stoneHit: 'assets/blockers/blocker-hard-stone-cracked.webp',
+  root: 'assets/blockers/blocker-roots.webp',
+  rootHit: 'assets/blockers/blocker-roots-damaged.webp',
+  sootTile: 'assets/blockers/blocker-soot.webp',
+  opalTile: 'assets/blockers/blocker-opal.webp',
+  gem0: 'assets/gem-teal.png',
+  gem1: 'assets/gem-amethyst.png',
+  gem2: 'assets/gem-ruby.png',
+  gem3: 'assets/gem-amber.png',
+  gem4: 'assets/gem-emerald.png',
+  pickaxe: 'assets/booster-pickaxe.png',
+  dynamite: 'assets/booster-dynamite.png',
+  drill: 'assets/booster-drill.png',
+  pipFront: 'assets/pip-front.webp',
+  pipDig: 'assets/pip-dig.webp',
+  pipCheer: 'assets/pip-cheer.webp',
+  pipWatchSheet: 'assets/pip-watch-sheet.webp',
+  imp: 'assets/soot-imp.png'
+};
+const GEM_IMGS = [];
+for (const [k, src] of Object.entries(IMG_LIST)) {
+  const im = new Image();
+  im.src = src;
+  IMG[k] = im;
+  if (k.startsWith('pip')) im.addEventListener('load', () => { if (typeof layoutPip === 'function' && W) layoutPip(); });
+}
+for (let i = 0; i < 5; i++) GEM_IMGS.push(IMG['gem' + i]);
+
+// ===================== AUDIO (Web Audio + CC0 MP3 Buffers) =====================
+const SFX_FILES = {
+  tink: 'assets/sfx-tink.mp3',
+  swap: 'assets/sfx-swap.mp3',
+  bonk: 'assets/sfx-bonk.mp3',
+  match: 'assets/sfx-match.mp3',
+  land: 'assets/sfx-land.mp3',
+  callout: 'assets/sfx-callout.mp3',
+  pickaxe: 'assets/sfx-pickaxe.mp3',
+  drill: 'assets/sfx-drill.mp3',
+  dynamite: 'assets/sfx-dynamite.mp3',
+  crack: 'assets/sfx-crack.mp3',
+  snip: 'assets/sfx-snip.mp3',
+  poof: 'assets/sfx-poof.mp3',
+  imp: 'assets/sfx-imp.mp3',
+  rumble: 'assets/sfx-rumble.mp3',
+  fanfare: 'assets/sfx-fanfare.mp3',
+  sting: 'assets/sfx-clean-town-sting.mp3',
+  coin: 'assets/sfx-coin.mp3',
+  ambience: 'assets/sfx-ambience.mp3'
+};
+
+let audioCtx = null;
+let masterGain = null;
+let sfxGain = null;
+let ambGain = null;
+let ambSource = null;
+const buffers = {};
+let audioLoaded = false;
+let soundOn = true, musicOn = true, muted = false;
+
+function initAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    sfxGain = audioCtx.createGain();
+    ambGain = audioCtx.createGain();
+    sfxGain.gain.value = 0.85;
+    ambGain.gain.value = 0.32;
+    sfxGain.connect(masterGain);
+    ambGain.connect(masterGain);
+    masterGain.connect(audioCtx.destination);
+    applyAudioGains();
+    loadAudioBuffers();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  if (buffers.ambience && !ambSource && musicOn) startAmbience();
+}
+
+function applyAudioGains() {
+  if (!masterGain) return;
+  masterGain.gain.setValueAtTime(muted ? 0 : 1, audioCtx.currentTime);
+  sfxGain.gain.setValueAtTime(soundOn ? 0.85 : 0, audioCtx.currentTime);
+  ambGain.gain.setValueAtTime(musicOn ? 0.32 : 0, audioCtx.currentTime);
+}
+
+async function loadAudioBuffers() {
+  if (audioLoaded) return;
+  audioLoaded = true;
+  await Promise.all(Object.entries(SFX_FILES).map(async ([k, url]) => {
+    try {
+      const res = await fetch(url);
+      const ab = await res.arrayBuffer();
+      buffers[k] = await audioCtx.decodeAudioData(ab);
+    } catch (e) {}
+  }));
+  if (buffers.ambience && musicOn && !ambSource) startAmbience();
+}
+
+function startAmbience() {
+  if (!audioCtx || !buffers.ambience || ambSource) return;
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffers.ambience;
+  src.loop = true;
+  src.connect(ambGain);
+  src.start(0);
+  ambSource = src;
+}
+
+function playSfx(name, rate = 1.0, vol = 1.0) {
+  if (!soundOn || muted || !audioCtx) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  const buf = buffers[name];
+  if (buf) {
+    const src = audioCtx.createBufferSource();
+    const g = audioCtx.createGain();
+    src.buffer = buf;
+    src.playbackRate.value = Math.max(0.5, Math.min(2.2, rate));
+    g.gain.value = vol;
+    src.connect(g);
+    g.connect(sfxGain);
+    src.start(0);
+    return;
+  }
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'triangle';
+  o.frequency.value = 520 * rate;
+  g.gain.setValueAtTime(0.08 * vol, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+  o.connect(g); g.connect(sfxGain);
+  o.start(); o.stop(audioCtx.currentTime + 0.14);
+}
+
+// ===================== STATE =====================
+let board = [];
+let selected = null;
+let tapSelected = null;
+let animating = false;
+let transitioning = false;
+let paused = false;
+let gameStarted = false;
+const STAGE_MOVES = LEVEL.moves || 18;
+let moves = STAGE_MOVES, hearts = 3, coins = 1250;
+let stage = 1;
+let digMeter = 0;
+let boosters = { pickaxe: 2, dynamite: 1, drill: 1 };
+let goals = { stones: 12, amber: 0, rootsLeft: 0, sootLeft: 0, opalCollected: false, impsLeft: 2 };
+let collected = {};
+let sootClearedThisTurn = false;
+
+let particles = [];
+let pebbles = [];
+let freedImps = [];
+let floatingTexts = [];
+let secondaryGhosts = [];
+let callouts = [];
+let calloutGhosts = [];
+let blastRings = [];
+let screenShake = 0;
+let flash = 0;
+let hintTimer = 0;
+let hintPair = null;
+let targeting = null;
+let bgScrollY = 0;
+let boardOffsetY = 0;
+let pip = { x: 0, y: 0, state: 'idle', timer: 0, swing: 0, hop: 0 };
+let opalCelebration = { active: false, start: 0 };
+let coinAnim = { active: false, from: 0, to: 0, award: 0, start: 0, lastTick: -1 };
+let dustMotes = Array.from({ length: 30 }, (_, i) => ({
+  x: (i * 73) % 500, y: (i * 119) % 900,
+  r: 1.0 + (i % 3) * 0.7,
+  vx: (i % 2 ? 1 : -1) * (4 + (i % 5)),
+  vy: -(5 + (i % 7)),
+  a: 0.18 + (i % 4) * 0.08
+}));
+
+// ===================== HELPERS =====================
+function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+function easeOutBack(t) { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); }
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+function randomGem() { return Math.floor(Math.random() * (LEVEL.colors || 5)); }
+function isHole(x, y) {
+  if (!LEVEL.mask || MULTI_STAGE) return false;
+  return !LEVEL.mask[y] || LEVEL.mask[y][x] !== '#';
+}
+function formatCoins(n) { return Math.floor(n).toLocaleString('en-US'); }
+
+function tween(ms, onStep) {
+  return new Promise(resolve => {
+    const t0 = performance.now();
+    function tick(now) {
+      const t = Math.min(1, (now - t0) / ms);
+      onStep(t);
+      if (t < 1) requestAnimationFrame(tick);
+      else resolve();
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+// ===================== BOARD & MATCH LOGIC =====================
+function createCell(gem = null, obstacle = null, hole = false) {
+  return {
+    gem, special: null, obstacle, hits: 0, hole: !!hole,
+    visualX: 0, visualY: 0, scale: 1, alpha: 1,
+    bounce: 0, pulseFuse: 0
+  };
+}
+
+function placeCount(kind, count, clearGem) {
+  let placed = 0;
+  let guard = 0;
+  while (placed < count && guard++ < 240) {
+    const x = Math.floor(Math.random() * COLS), y = Math.floor(Math.random() * ROWS);
+    const cell = board[y][x];
+    if (cell.hole || cell.obstacle) continue;
+    if (clearGem && cell.gem == null) continue;
+    cell.obstacle = kind;
+    if (clearGem) cell.gem = null;
+    placed++;
+  }
+}
+
+function initBoard(forStage = 1) {
+  board = Array.from({ length: ROWS }, (_, y) => Array.from({ length: COLS }, (_, x) => {
+    const hole = isHole(x, y);
+    return createCell(hole ? null : randomGem(), null, hole);
+  }));
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      if (board[y][x].hole) continue;
+      let guard = 0;
+      while (wouldMatch(x, y) && guard++ < 25) board[y][x].gem = randomGem();
+    }
+  }
+  if (MULTI_STAGE && forStage === 1) {
+    placeCount('stone', 12, true);
+  } else if (MULTI_STAGE && forStage === 2) {
+    goals.amber = 0;
+    placeCount('root', 7, true);
+  } else if (MULTI_STAGE && forStage === 3) {
+    goals.opalCollected = false;
+    board[ROWS - 1][3].obstacle = 'opal'; board[ROWS - 1][3].gem = null;
+    board[3][2].obstacle = 'imp'; board[3][2].gem = null;
+    board[4][5].obstacle = 'imp'; board[4][5].gem = null;
+    placeCount('soot', 9, false);
+  } else if (!MULTI_STAGE) {
+    const place = LEVEL.place || {};
+    if (place.opal) {
+      const spots = [];
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (!board[y][x].hole) spots.push([x, y]);
+      const spot = spots[Math.floor(Math.random() * spots.length)];
+      if (spot) { board[spot[1]][spot[0]].obstacle = 'opal'; board[spot[1]][spot[0]].gem = null; }
+    }
+    placeCount('imp', place.imp || 0, true);
+    placeCount('stone', place.stone || 0, true);
+    placeCount('root', place.root || 0, true);
+    placeCount('soot', place.soot || 0, false);
+  }
+  if (!findAnyMovePair()) forcePlayableBoard();
+  syncVisuals();
+  updateGoals();
+}
+
+function rulesView() {
+  return { cols: COLS, rows: ROWS, board };
+}
+
+function wouldMatch(x, y) {
+  if (!board[y] || !board[y][x] || board[y][x].hole) return false;
+  const g = board[y][x].gem;
+  if (g == null) return false;
+  let h = 1, v = 1;
+  for (let i = x - 1; i >= 0 && !board[y][i].hole && board[y][i].gem === g; i--) h++;
+  for (let i = x + 1; i < COLS && !board[y][i].hole && board[y][i].gem === g; i++) h++;
+  for (let i = y - 1; i >= 0 && !board[i][x].hole && board[i][x].gem === g; i--) v++;
+  for (let i = y + 1; i < ROWS && !board[i][x].hole && board[i][x].gem === g; i++) v++;
+  return h >= 3 || v >= 3;
+}
+
+function syncVisuals() {
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      board[y][x].visualX = x;
+      board[y][x].visualY = y;
+      board[y][x].scale = 1;
+      board[y][x].alpha = 1;
+      board[y][x].bounce = 0;
+    }
+  }
+}
+
+function findMatches() {
+  return DownburrowRules.findMatches(rulesView());
+}
+
+function isLTShape(group) {
+  if (group.length < 5) return false;
+  const xs = new Set(group.map(p => p[0]));
+  const ys = new Set(group.map(p => p[1]));
+  return xs.size >= 3 && ys.size >= 3;
+}
+
+function isMovable(x, y) {
+  return board[y][x].gem != null;
+}
+
+function canSwapMatch(x1, y1, x2, y2) {
+  return DownburrowRules.canSwap(rulesView(), x1, y1, x2, y2);
+}
+
+function findAnyMovePair() {
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      if (x + 1 < COLS && canSwapMatch(x, y, x + 1, y)) return [[x, y], [x + 1, y]];
+      if (y + 1 < ROWS && canSwapMatch(x, y, x, y + 1)) return [[x, y], [x, y + 1]];
+    }
+  }
+  return null;
+}
+
+function forcePlayableBoard() {
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS - 3; x++) {
+      if (board[y][x].gem != null && board[y][x+1].gem != null && board[y][x+2].gem != null && board[y][x+3].gem != null) {
+        const colors = LEVEL.colors || 5;
+        const g = (board[y][x].gem + 1) % colors;
+        board[y][x].gem = g; board[y][x+1].gem = g;
+        board[y][x+2].gem = (g + 1) % colors; board[y][x+3].gem = g;
+        if (findMatches().length === 0 && findAnyMovePair()) return;
+      }
+    }
+  }
+}
+
+async function reshuffleIfNeeded() {
+  if (findAnyMovePair()) return;
+  showCallout('Reshuffling!');
+  playSfx('swap', 0.9, 0.8);
+  const movable = [];
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      if (board[y][x].gem != null && !board[y][x].special) movable.push([x, y]);
+    }
+  }
+  if (movable.length < 4) return;
+  await tween(180, t => {
+    const s = 1 - 0.85 * easeOutCubic(t);
+    for (const [x, y] of movable) board[y][x].scale = s;
+  });
+  const vals = movable.map(([x, y]) => board[y][x].gem);
+  let ok = false;
+  for (let tries = 0; tries < 60; tries++) {
+    for (let i = vals.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [vals[i], vals[j]] = [vals[j], vals[i]];
+    }
+    movable.forEach(([x, y], idx) => { board[y][x].gem = vals[idx]; });
+    if (findMatches().length === 0 && findAnyMovePair()) { ok = true; break; }
+  }
+  if (!ok) forcePlayableBoard();
+  await tween(230, t => {
+    const s = 0.15 + 0.85 * easeOutBack(t);
+    for (const [x, y] of movable) board[y][x].scale = s;
+  });
+  for (const [x, y] of movable) board[y][x].scale = 1;
+}
+
+// ===================== MATCH, CASCADE & BOOSTER EXECUTION =====================
+async function processMatches(matches, cascade = 0, pivot = null) {
+  if (!matches.length) return;
+  animating = true;
+  let score = 0;
+  let sumX = 0, sumY = 0, countPts = 0;
+  const toClear = new Set();
+  const specialsToMake = [];
+
+  matches.forEach(group => {
+    const len = group.length;
+    score += len * 60 * (cascade + 1);
+    let special = null;
+    if (isLTShape(group)) special = 'drill';
+    else if (len >= 5) special = 'dynamite';
+    else if (len === 4) special = 'pickaxe';
+
+    let spawnPt = group[0];
+    if (pivot) {
+      const hit = group.find(([gx, gy]) => gx === pivot[0] && gy === pivot[1]);
+      if (hit) spawnPt = hit;
+    }
+    const gemColor = board[spawnPt[1]][spawnPt[0]].gem;
+
+    group.forEach(([x, y]) => {
+      toClear.add(y * COLS + x);
+      sumX += x; sumY += y; countPts++;
+      if (board[y][x].obstacle === 'soot') hitObstacle(x, y);
+      hitAdjacent(x, y);
+    });
+    if (special) specialsToMake.push({ x: spawnPt[0], y: spawnPt[1], type: special, gem: gemColor != null ? gemColor : randomGem() });
+  });
+
+  const pendingSpecials = [];
+  toClear.forEach(idx => {
+    const y = Math.floor(idx / COLS), x = idx % COLS;
+    const c = board[y][x];
+    if (c.special) pendingSpecials.push({ x, y, type: c.special });
+  });
+
+  playSfx('match', 1 + Math.min(cascade, 6) * 0.11, 0.95);
+  await tween(130, t => {
+    const s = 1 - 0.85 * easeOutCubic(t);
+    const a = 1 - t;
+    toClear.forEach(idx => {
+      const c = board[Math.floor(idx / COLS)][idx % COLS];
+      c.scale = s; c.alpha = a;
+    });
+  });
+
+  toClear.forEach(idx => {
+    const y = Math.floor(idx / COLS), x = idx % COLS;
+    const c = board[y][x];
+      if (c.gem != null) {
+        spawnParticles(x, y, c.gem);
+        collected[c.gem] = (collected[c.gem] || 0) + 1;
+        if (c.gem === 3) goals.amber++;
+      }
+    c.gem = null; c.special = null; c.scale = 1; c.alpha = 1;
+  });
+
+  specialsToMake.forEach(s => {
+    const c = board[s.y][s.x];
+    if (c.gem == null && !c.obstacle) {
+      c.special = s.type;
+      c.gem = s.gem;
+      c.scale = 1.25;
+      c.alpha = 1;
+    }
+  });
+
+  if (pendingSpecials.length) {
+    const visited = new Set();
+    for (const sp of pendingSpecials) {
+      await fireSpecial(sp.x, sp.y, sp.type, visited);
+    }
+  }
+
+  setPipAction('dig', 550);
+
+  digMeter = Math.min(100, digMeter + matches.length * 9 + cascade * 5);
+  if (digMeter >= 100) {
+    digMeter = 0;
+    dropFreeBooster();
+  }
+  updateDigMeter();
+
+  const avgX = countPts ? boardX + (sumX / countPts + 0.5) * tile : W / 2;
+  const avgY = countPts ? boardY + (sumY / countPts + 0.3) * tile : boardY + tile * 1.5;
+  pushSecondary('+' + score, avgX);
+
+  if (cascade >= 1) {
+    const texts = ['Nice!', 'Great Dig!', 'Amazing!', 'Opal-tastic!'];
+    showCallout(texts[Math.min(cascade - 1, 3)]);
+    playSfx('callout', 1 + Math.min(cascade - 1, 3) * 0.06, 0.9);
+  }
+
+  await fallAndFill();
+
+  const next = findMatches();
+  if (next.length) {
+    await processMatches(next, cascade + 1, null);
+  }
+
+  if (cascade === 0) {
+    await finishTurn();
+  }
+}
+
+async function finishTurn() {
+  if (cavernBlocked()) return;
+  updateGoals();
+  const sootActive = MULTI_STAGE ? stage === 3 : !!LEVEL.sootSpread;
+  if (sootActive && !sootClearedThisTurn && goals.sootLeft > 0) {
+    spreadSootOneTile();
+    updateGoals();
+  }
+  const won = checkStageWin();
+  if (!won) {
+    await reshuffleIfNeeded();
+    animating = false;
+    checkMoves();
+  }
+  hintTimer = 0;
+}
+
+function spreadSootOneTile() {
+  if (cavernBlocked()) return;
+  const cands = [];
+  const seen = new Set();
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      if (board[y][x].obstacle !== 'soot') continue;
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        const nx = x + dx, ny = y + dy;
+        const k = ny * COLS + nx;
+        if (nx >= 0 && ny >= 0 && nx < COLS && ny < ROWS && !seen.has(k)) {
+          const nc = board[ny][nx];
+          if (nc.gem != null && !nc.obstacle) {
+            seen.add(k);
+            cands.push([nx, ny]);
+          }
+        }
+      }
+    }
+  }
+  if (!cands.length) return;
+  const [sx, sy] = cands[Math.floor(Math.random() * cands.length)];
+  board[sy][sx].obstacle = 'soot';
+  spawnParticles(sx, sy, -2);
+  playSfx('poof', 0.85, 0.7);
+}
+
+function hitAdjacent(x, y) {
+  for (const [dx, dy] of [[0,1],[0,-1],[1,0],[-1,0]]) {
+    const nx = x + dx, ny = y + dy;
+    if (nx >= 0 && ny >= 0 && nx < COLS && ny < ROWS) hitObstacle(nx, ny);
+  }
+}
+
+function hitObstacle(x, y) {
+  const c = board[y][x];
+  if (!c.obstacle) return;
+  if (c.obstacle === 'stone') {
+    c.hits++;
+    playSfx('crack', c.hits >= 2 ? 0.88 : 1.05, 0.9);
+    spawnParticles(x, y, -3);
+    if (c.hits >= 2) {
+      c.obstacle = null;
+      c.hits = 0;
+      spawnParticles(x, y, -1);
+    }
+  } else if (c.obstacle === 'root') {
+    c.hits++;
+    playSfx('snip', 1.0, 0.9);
+    spawnParticles(x, y, -3);
+    if (c.hits >= 2) {
+      c.obstacle = null;
+      c.hits = 0;
+    }
+  } else if (c.obstacle === 'soot') {
+    c.obstacle = null;
+    sootClearedThisTurn = true;
+    playSfx('poof', 1.0, 0.85);
+    spawnParticles(x, y, -2);
+  } else if (c.obstacle === 'imp') {
+    c.obstacle = null;
+    sootClearedThisTurn = true;
+    playSfx('imp', 1.0, 0.95);
+    spawnFreedImp(x, y);
+    spawnParticles(x, y, -1);
+    pushSecondary('Imp Freed!', boardX + (x + 0.5) * tile);
+  } else if (c.obstacle === 'opal') {
+    c.obstacle = null;
+    goals.opalCollected = true;
+    playSfx('callout', 1.12, 1.0);
+    spawnParticles(x, y, -4);
+    pushSecondary('Opal Found!', boardX + (x + 0.5) * tile);
+  }
+}
+
+async function fallAndFill() {
+  const movesList = [];
+  for (let x = 0; x < COLS; x++) {
+    const solid = y => {
+      const o = board[y][x].obstacle;
+      return board[y][x].hole || o === 'stone' || o === 'root' || o === 'imp' || o === 'opal';
+    };
+    const sootAt = Array.from({ length: ROWS }, (_, y) => board[y][x].obstacle === 'soot');
+    const colGems = [];
+    for (let y = ROWS - 1; y >= 0; y--) {
+      if (solid(y)) continue;
+      if (board[y][x].gem != null) {
+        colGems.push({ gem: board[y][x].gem, special: board[y][x].special, fromY: y });
+        board[y][x].gem = null;
+        board[y][x].special = null;
+      }
+    }
+    let idx = 0;
+    let spawnAbove = 0;
+    for (let y = ROWS - 1; y >= 0; y--) {
+      if (solid(y)) continue;
+      const cell = board[y][x];
+      if (idx < colGems.length) {
+        const item = colGems[idx++];
+        cell.gem = item.gem;
+        cell.special = item.special;
+        cell.visualX = x;
+        cell.visualY = item.fromY;
+        cell.scale = 1; cell.alpha = 1;
+        if (item.fromY !== y) movesList.push({ cell, fromY: item.fromY, toY: y });
+      } else {
+        spawnAbove++;
+        cell.gem = randomGem();
+        cell.special = null;
+        cell.visualX = x;
+        cell.visualY = -spawnAbove;
+        cell.scale = 1; cell.alpha = 1;
+        movesList.push({ cell, fromY: -spawnAbove, toY: y });
+      }
+      cell.obstacle = sootAt[y] ? 'soot' : null;
+    }
+  }
+
+  if (!movesList.length) return;
+  const maxDist = Math.max(...movesList.map(m => m.toY - m.fromY));
+  const dur = Math.min(340, 155 + maxDist * 26);
+
+  await tween(dur, t => {
+    const e = t < 0.82 ? easeOutCubic(t / 0.82) : 1;
+    const bouncePhase = t >= 0.82 ? Math.sin(((t - 0.82) / 0.18) * Math.PI) : 0;
+    for (const m of movesList) {
+      m.cell.visualY = m.fromY + (m.toY - m.fromY) * e;
+      m.cell.bounce = bouncePhase * 0.22;
+    }
+  });
+  for (const m of movesList) {
+    m.cell.visualY = m.toY;
+    m.cell.bounce = 0;
+  }
+  playSfx('land', 0.95 + Math.random() * 0.12, 0.42);
+}
+
+function dropFreeBooster() {
+  const types = ['pickaxe', 'dynamite', 'drill'];
+  const t = types[Math.floor(Math.random() * types.length)];
+  const cands = [];
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      if (board[y][x].gem != null && !board[y][x].special && !board[y][x].obstacle) cands.push([x, y]);
+    }
+  }
+  if (!cands.length) return;
+  const [x, y] = cands[Math.floor(Math.random() * cands.length)];
+  board[y][x].special = t;
+  board[y][x].scale = 1.35;
+  spawnBlastRing(x, y, TEAL, tile * 1.4);
+  showCallout('Free Booster!');
+  playSfx('callout', 1.15, 0.85);
+}
+
+async function fireSpecial(x, y, type, visited = new Set()) {
+  const k = y * COLS + x;
+  if (visited.has(k)) return;
+  visited.add(k);
+
+  if (type === 'pickaxe') {
+    playSfx('pickaxe', 1.0, 0.95);
+    spawnBlastRing(x, y, GOLD, tile * 3.8);
+    screenShake = Math.max(screenShake, 8);
+    flash = Math.max(flash, 0.35);
+    await clearRow(y, visited);
+  } else if (type === 'drill') {
+    playSfx('drill', 1.0, 0.95);
+    spawnBlastRing(x, y, TEAL, tile * 3.8);
+    screenShake = Math.max(screenShake, 8);
+    flash = Math.max(flash, 0.35);
+    await clearCol(x, visited);
+  } else if (type === 'dynamite') {
+    playSfx('dynamite', 1.0, 1.0);
+    board[y][x].pulseFuse = 1;
+    await delay(190);
+    board[y][x].pulseFuse = 0;
+    spawnBlastRing(x, y, '#FF7B47', tile * 2.5);
+    screenShake = Math.max(screenShake, 14);
+    flash = Math.max(flash, 0.55);
+    await blast(x, y, 1, visited);
+  }
+}
+
+async function clearRow(y, visited = new Set()) {
+  if (y < 0 || y >= ROWS) return;
+  for (let x = 0; x < COLS; x++) await clearCell(x, y, visited);
+}
+
+async function clearCol(x, visited = new Set()) {
+  if (x < 0 || x >= COLS) return;
+  for (let y = 0; y < ROWS; y++) await clearCell(x, y, visited);
+}
+
+async function blast(cx, cy, r, visited = new Set()) {
+  for (let y = Math.max(0, cy - r); y <= Math.min(ROWS - 1, cy + r); y++) {
+    for (let x = Math.max(0, cx - r); x <= Math.min(COLS - 1, cx + r); x++) {
+      await clearCell(x, y, visited);
+    }
+  }
+}
+
+async function clearCell(x, y, visited = new Set()) {
+  const c = board[y][x];
+  const nested = c.special;
+  c.special = null;
+  if (c.obstacle) hitObstacle(x, y);
+  if (c.gem != null) {
+    collected[c.gem] = (collected[c.gem] || 0) + 1;
+    if (c.gem === 3) goals.amber++;
+    spawnParticles(x, y, c.gem);
+    c.gem = null;
+  }
+  if (nested && !visited.has(y * COLS + x)) {
+    await fireSpecial(x, y, nested, visited);
+  }
+}
+
+async function doCombo(x1, y1, t1, x2, y2, t2) {
+  const cx = x2, cy = y2;
+  const pair = [t1, t2].sort().join('+');
+  const visited = new Set([y1 * COLS + x1, y2 * COLS + x2]);
+  board[y1][x1].special = null; board[y1][x1].gem = null;
+  board[y2][x2].special = null; board[y2][x2].gem = null;
+
+  if (pair === 'drill+pickaxe') {
+    playSfx('pickaxe', 1.0, 0.9);
+    playSfx('drill', 1.05, 0.9);
+    spawnBlastRing(cx, cy, TEAL, tile * 4.5);
+    await clearRow(cy, visited);
+    await clearCol(cx, visited);
+  } else if (pair === 'pickaxe+pickaxe') {
+    playSfx('pickaxe', 0.92, 1.0);
+    spawnBlastRing(cx, cy, GOLD, tile * 4.5);
+    for (let dy = -1; dy <= 1; dy++) await clearRow(cy + dy, visited);
+  } else if (pair === 'drill+drill') {
+    playSfx('drill', 0.92, 1.0);
+    spawnBlastRing(cx, cy, TEAL, tile * 4.5);
+    for (let dx = -1; dx <= 1; dx++) await clearCol(cx + dx, visited);
+  } else if (pair === 'dynamite+pickaxe') {
+    playSfx('dynamite', 1.0, 1.0);
+    playSfx('pickaxe', 1.0, 0.8);
+    await delay(190);
+    spawnBlastRing(cx, cy, '#FF8844', tile * 5.0);
+    for (let dy = -1; dy <= 1; dy++) await clearRow(cy + dy, visited);
+  } else if (pair === 'drill+dynamite') {
+    playSfx('dynamite', 1.0, 1.0);
+    playSfx('drill', 1.0, 0.8);
+    await delay(190);
+    spawnBlastRing(cx, cy, '#FF8844', tile * 5.0);
+    for (let dx = -1; dx <= 1; dx++) await clearCol(cx + dx, visited);
+  } else if (pair === 'dynamite+dynamite') {
+    playSfx('dynamite', 0.85, 1.0);
+    await delay(190);
+    spawnBlastRing(cx, cy, '#FF6633', tile * 4.8);
+    await blast(cx, cy, 2, visited);
+  }
+  screenShake = 18;
+  flash = 0.65;
+  setPipAction('dig', 650);
+  pushSecondary('SUPER COMBO!');
+}
+
+// ===================== SWAP & BOOSTER BAR =====================
+async function swap(x1, y1, x2, y2) {
+  if (animating || transitioning || paused || cavernBlocked()) return;
+  const a = board[y1][x1], b = board[y2][x2];
+  if (a.gem == null || b.gem == null) return;
+
+  animating = true;
+  hintTimer = 0;
+  hintPair = null;
+  playSfx('swap', 1.0, 0.8);
+
+  await tween(150, t => {
+    const e = easeOutCubic(t);
+    a.visualX = x1 + (x2 - x1) * e;
+    a.visualY = y1 + (y2 - y1) * e;
+    b.visualX = x2 + (x1 - x2) * e;
+    b.visualY = y2 + (y1 - y2) * e;
+  });
+
+  [a.gem, b.gem] = [b.gem, a.gem];
+  [a.special, b.special] = [b.special, a.special];
+  a.visualX = x1; a.visualY = y1;
+  b.visualX = x2; b.visualY = y2;
+
+  if (a.special && b.special) {
+    sootClearedThisTurn = false;
+    moves--; updateHUD();
+    await doCombo(x1, y1, a.special, x2, y2, b.special);
+    await fallAndFill();
+    const next = findMatches();
+    if (next.length) await processMatches(next, 1, null);
+    await finishTurn();
+    return;
+  }
+
+  const matches = findMatches();
+  if (matches.length || a.special || b.special) {
+    sootClearedThisTurn = false;
+    moves--; updateHUD();
+    if (matches.length) {
+      await processMatches(matches, 0, [x2, y2]);
+    } else {
+      const visited = new Set();
+      const targets = [];
+      if (a.special) { targets.push([x1, y1, a.special]); a.special = null; a.gem = null; }
+      if (b.special) { targets.push([x2, y2, b.special]); b.special = null; b.gem = null; }
+      setPipAction('dig', 550);
+      for (const [sx, sy, st] of targets) await fireSpecial(sx, sy, st, visited);
+      await fallAndFill();
+      const next = findMatches();
+      if (next.length) await processMatches(next, 1, null);
+      await finishTurn();
+    }
+    return;
+  }
+
+  playSfx('bonk', 1.0, 0.85);
+  await tween(150, t => {
+    const e = easeOutCubic(t);
+    a.visualX = x1 + (x2 - x1) * e;
+    a.visualY = y1 + (y2 - y1) * e;
+    b.visualX = x2 + (x1 - x2) * e;
+    b.visualY = y2 + (y1 - y2) * e;
+  });
+  [a.gem, b.gem] = [b.gem, a.gem];
+  [a.special, b.special] = [b.special, a.special];
+  a.visualX = x1; a.visualY = y1;
+  b.visualX = x2; b.visualY = y2;
+  animating = false;
+}
+
+async function useBooster(type, x, y) {
+  if (boosters[type] <= 0 || animating || transitioning || paused || cavernBlocked()) return;
+  boosters[type]--;
+  updateBoosterUI();
+  targeting = null;
+  document.querySelectorAll('.boost-btn').forEach(b => b.classList.remove('targeting'));
+
+  animating = true;
+  sootClearedThisTurn = false;
+  setPipAction('dig', 600);
+  const visited = new Set();
+
+  if (type === 'pickaxe') {
+    playSfx('pickaxe', 1.08, 0.95);
+    spawnBlastRing(x, y, GOLD, tile * 1.4);
+    screenShake = 7; flash = 0.25;
+    await clearCell(x, y, visited);
+  } else if (type === 'dynamite') {
+    playSfx('dynamite', 1.0, 1.0);
+    board[y][x].pulseFuse = 1;
+    await delay(190);
+    board[y][x].pulseFuse = 0;
+    spawnBlastRing(x, y, '#FF7B47', tile * 2.5);
+    screenShake = 14; flash = 0.55;
+    await blast(x, y, 1, visited);
+  } else if (type === 'drill') {
+    playSfx('drill', 1.0, 0.95);
+    spawnBlastRing(x, y, TEAL, tile * 3.8);
+    screenShake = 10; flash = 0.4;
+    await clearCol(x, visited);
+  }
+
+  await fallAndFill();
+  const next = findMatches();
+  if (next.length) {
+    await processMatches(next, 1, null);
+  }
+  await finishTurn();
+}
+
+// ===================== STAGE 3 HOW-TO CARD =====================
+// Shown once each time Stage 3 begins, after the dig transition. The overlay covers
+// the whole screen so the dismissing tap can never reach the board underneath.
+const cavernCard = { active: false, fading: false, shownThisEntry: false, pressed: false, timer: 0, ghostUntil: 0 };
+
+function cavernBlocked() { return cavernCard.active; }
+
+function drawCavernIcons() {
+  const main = ctx, oldTile = tile;
+  try {
+    for (const kind of ['soot', 'opal']) {
+      const c = document.getElementById('cavern-' + kind + '-icon');
+      if (!c) continue;
+      ctx = c.getContext('2d');
+      tile = 46;
+      ctx.setTransform(3, 0, 0, 3, 0, 0);
+      ctx.clearRect(0, 0, 46, 46);
+      const g = ctx.createLinearGradient(0, 0, 0, 46);
+      g.addColorStop(0, '#6B472B');
+      g.addColorStop(1, '#472C18');
+      ctx.fillStyle = g;
+      roundRect(1, 1, 44, 44, 7);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,230,190,0.18)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      if (kind === 'soot') {
+        drawGem(0, 0, 0, null, 1, 1, 0, 0, 0);
+        drawSootCloud(0, 0, 0, 0);
+      } else {
+        drawObstacle(0, 0, { obstacle: 'opal' }, Math.PI * 2 / 0.005);
+      }
+    }
+  } finally {
+    ctx = main;
+    tile = oldTile;
+  }
+}
+
+// Prefer placing the card above Pip so his whole character stays visible.
+function positionCavernCard() {
+  const overlay = document.getElementById('cavern-card-overlay');
+  const card = document.getElementById('cavern-card');
+  card.style.transform = '';
+  overlay.style.justifyContent = 'center';
+  overlay.style.alignItems = 'center';
+  overlay.style.paddingTop = '';
+  const rect = canvas.getBoundingClientRect();
+  const pipTop = rect.top + (pip.feet != null ? pip.feet : H) - (pip.h || 72) - 10;
+  const ch = card.offsetHeight;
+  const centeredTop = (window.innerHeight - ch) / 2;
+  if (centeredTop + ch > pipTop && pipTop - ch >= 16) {
+    overlay.style.alignItems = 'flex-start';
+    overlay.style.paddingTop = Math.max(16, Math.min(centeredTop, pipTop - ch)) + 'px';
+  }
+}
+
+function fillHowToCard(title, lines, cavern) {
+  document.getElementById('cavern-card-title').textContent = title;
+  const ul = document.querySelector('#cavern-card ul');
+  if (cavern) {
+    ul.innerHTML = '<li><span class="cavern-icon"><span class="imp-icon"><img src="assets/soot-imp.png" alt="Soot Imp"></span></span><span>Free the 2 Soot Imps by matching right next to them.</span></li>'
+      + '<li><span class="cavern-icon"><canvas id="cavern-soot-icon" width="138" height="138" aria-label="Soot tile"></canvas></span><span>Clear every soot tile. Miss a turn and the soot spreads!</span></li>'
+      + '<li><span class="cavern-icon"><canvas id="cavern-opal-icon" width="138" height="138" aria-label="Opal"></canvas></span><span>Dig out the opal at the bottom.</span></li>';
+  } else {
+    ul.innerHTML = (lines || []).map((line) => '<li><span>' + line + '</span></li>').join('');
+  }
+}
+
+function showIntroCard() {
+  if (!LEVEL.intro || MULTI_STAGE || cavernCard.shownThisEntry) return;
+  fillHowToCard(LEVEL.intro.title || LEVEL.name, LEVEL.intro.lines || [], false);
+  showCavernCard(true);
+}
+
+function showCavernCard(force) {
+  if (!force && cavernCard.shownThisEntry) return;
+  if (!force) fillHowToCard('Stage 3: The Cavern', null, true);
+  cavernCard.shownThisEntry = true;
+  clearTimeout(cavernCard.timer);
+  cavernCard.active = true;
+  cavernCard.fading = false;
+  cavernCard.pressed = false;
+  selected = null; tapSelected = null; pointerStart = null;
+  targeting = null;
+  document.querySelectorAll('.boost-btn').forEach(b => b.classList.remove('targeting'));
+  hintTimer = 0; hintPair = null;
+  callouts.length = 0; calloutGhosts.length = 0;
+  floatingTexts.length = 0; secondaryGhosts.length = 0;
+  resetIdleWatch();
+  drawCavernIcons();
+  const overlay = document.getElementById('cavern-card-overlay');
+  overlay.classList.remove('hidden', 'fading');
+  positionCavernCard();
+}
+
+function finishCavernCard() {
+  const overlay = document.getElementById('cavern-card-overlay');
+  overlay.classList.add('hidden');
+  overlay.classList.remove('fading');
+  cavernCard.active = false;
+  cavernCard.fading = false;
+  cavernCard.pressed = false;
+  cavernCard.ghostUntil = performance.now() + 400;
+  resetIdleWatch();
+  hintTimer = 0;
+}
+
+function dismissCavernCard() {
+  if (!cavernCard.active || cavernCard.fading) return;
+  cavernCard.fading = true;
+  document.getElementById('cavern-card-overlay').classList.add('fading');
+  cavernCard.timer = setTimeout(finishCavernCard, 190);
+}
+
+function clearCavernCard() {
+  clearTimeout(cavernCard.timer);
+  const overlay = document.getElementById('cavern-card-overlay');
+  overlay.classList.add('hidden');
+  overlay.classList.remove('fading');
+  cavernCard.active = false;
+  cavernCard.fading = false;
+  cavernCard.pressed = false;
+  cavernCard.shownThisEntry = false;
+  cavernCard.ghostUntil = 0;
+}
+
+['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'mousedown', 'mousemove', 'mouseup',
+ 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'click', 'dblclick', 'auxclick', 'contextmenu'].forEach(type => {
+  window.addEventListener(type, e => {
+    const swallow = () => {
+      e.stopImmediatePropagation();
+      e.stopPropagation();
+      if (e.cancelable && (type === 'touchstart' || type === 'touchend' || type === 'touchmove' ||
+          type === 'click' || type === 'dblclick' || type === 'auxclick' || type === 'contextmenu')) e.preventDefault();
+    };
+    if (cavernCard.active) {
+      swallow();
+      if (cavernCard.fading) return;
+      if (type === 'pointerdown') cavernCard.pressed = true;
+      else if (type === 'pointerup' && cavernCard.pressed) dismissCavernCard();
+      else if (type === 'click' || type === 'auxclick') dismissCavernCard();
+      else if (type === 'pointercancel') cavernCard.pressed = false;
+      return;
+    }
+    // Swallow any compatibility mouse/click events trailing the dismissing touch.
+    if (type === 'pointerdown') { cavernCard.ghostUntil = 0; return; }
+    if (performance.now() < cavernCard.ghostUntil &&
+        (type === 'click' || type === 'dblclick' || type === 'auxclick' || type === 'mousedown' || type === 'mouseup')) {
+      swallow();
+    }
+  }, { capture: true, passive: false });
+});
+
+window.addEventListener('keydown', e => {
+  if (!cavernCard.active) return;
+  e.stopImmediatePropagation();
+  if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+    e.preventDefault();
+    dismissCavernCard();
+  }
+}, true);
+window.addEventListener('resize', () => { if (cavernCard.active) requestAnimationFrame(positionCavernCard); });
+
+// ===================== STAGE TRANSITION, WIN & LOSE =====================
+function checkStageWin() {
+  if (transitioning || cavernBlocked()) return true;
+  updateGoals();
+  let won = false;
+  if (!MULTI_STAGE) won = singleStageWon();
+  else if (stage === 1 && goals.stones <= 0) won = true;
+  else if (stage === 2 && goals.amber >= 20 && goals.rootsLeft <= 0) won = true;
+  else if (stage === 3 && goals.sootLeft <= 0 && goals.opalCollected && goals.impsLeft <= 0) won = true;
+  if (!won) return false;
+
+  if (MULTI_STAGE && stage < 3) {
+    runDigTransition(stage + 1);
+  } else {
+    levelComplete();
+  }
+  return true;
+}
+
+function singleStageWon() {
+  const g = LEVEL.goals || {};
+  if (g.stones && goals.stones > 0) return false;
+  if (g.roots && goals.rootsLeft > 0) return false;
+  if (g.soot && goals.sootLeft > 0) return false;
+  if (g.imps && goals.impsLeft > 0) return false;
+  if (g.opal && !goals.opalCollected) return false;
+  if (g.amber && goals.amber < g.amber) return false;
+  if (g.collect) {
+    for (const item of g.collect) {
+      if ((collected[item.gem] || 0) < item.count) return false;
+    }
+  }
+  return true;
+}
+
+async function runDigTransition(nextStage) {
+  transitioning = true;
+  cavernCard.shownThisEntry = false;
+  animating = true;
+  const banner = document.getElementById('stage-banner');
+  banner.textContent = 'Stage ' + stage + ' Clear! Digging to ' + STAGE_NAMES[nextStage] + '...';
+  banner.classList.add('show');
+  setPipAction('cheer', 1200);
+  playSfx('rumble', 1.0, 1.0);
+  screenShake = 10;
+
+  for (let i = 0; i < 38; i++) {
+    pebbles.push({
+      x: Math.random() * W,
+      y: -Math.random() * 140,
+      vx: (Math.random() - 0.5) * 45,
+      vy: 220 + Math.random() * 280,
+      size: 3 + Math.random() * 6,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 9,
+      color: i % 3 === 0 ? '#7D6A58' : (i % 3 === 1 ? '#5A3A22' : '#463A32'),
+      life: 1.3
+    });
+  }
+
+  const startBg = bgScrollY;
+  await tween(480, t => {
+    const e = easeOutCubic(t);
+    boardOffsetY = -H * 0.72 * e;
+    bgScrollY = startBg + 140 * e;
+    screenShake = Math.max(screenShake, 5 * (1 - t));
+  });
+
+  stage = nextStage;
+  moves = STAGE_MOVES;
+  initBoard(stage);
+  updateHUD();
+
+  await tween(540, t => {
+    const e = easeOutCubic(t);
+    boardOffsetY = H * 0.62 * (1 - e);
+    bgScrollY = startBg + 140 + 140 * e;
+  });
+
+  boardOffsetY = 0;
+  banner.classList.remove('show');
+  if (stage === 3) showCavernCard();
+  transitioning = false;
+  animating = false;
+}
+
+function checkMoves() {
+  if (cavernBlocked()) return;
+  if (moves <= 0 && !animating && !transitioning) {
+    document.getElementById('out-sub').textContent = MULTI_STAGE
+      ? 'Keep digging to clear this stage!'
+      : 'The goals are still in the rock. Try the level again.';
+    document.getElementById('out-screen').classList.remove('hidden');
+  }
+}
+
+async function levelComplete() {
+  transitioning = true;
+  animating = true;
+  setPipAction('cheer', 6000);
+  opalCelebration = { active: true, start: performance.now() };
+  playSfx('fanfare', 1.0, 0.95);
+  const finale = AREA_FINALE[LEVEL.area] === LEVEL.id;
+  if (finale) playSfx('sting', 0.36, 1.0);
+
+  await delay(1100);
+
+  const starCuts = LEVEL.stars || [3, 8];
+  const stars = moves >= starCuts[1] ? 3 : moves >= starCuts[0] ? 2 : 1;
+  document.getElementById('stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+  document.getElementById('complete-sub').textContent = LEVEL.id === 12
+    ? 'The raw opal points the way to Opalvale!'
+    : (finale ? 'A piece of the Opalvale map is yours.' : 'Burrowby is a little cleaner.');
+  const mapPiece = document.getElementById('complete-map-piece');
+  mapPiece.style.display = finale ? 'block' : 'none';
+  mapPiece.classList.toggle('hidden', !finale);
+  const award = 250 + moves * 15;
+  const fromCoins = coins;
+  coins += award;
+  coinAnim = { active: true, from: fromCoins, to: coins, award, start: performance.now(), lastTick: -1 };
+  document.getElementById('coins-award').textContent = '+0 coins';
+  document.getElementById('complete-screen').classList.remove('hidden');
+}
+
+function updateGoals() {
+  let stones = 0, roots = 0, soot = 0, imps = 0, hasOpal = false;
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const o = board[y][x].obstacle;
+      if (o === 'stone') stones++;
+      if (o === 'root') roots++;
+      if (o === 'soot') soot++;
+      if (o === 'imp') imps++;
+      if (o === 'opal') hasOpal = true;
+    }
+  }
+  goals.stones = stones;
+  goals.rootsLeft = roots;
+  goals.sootLeft = soot;
+  goals.impsLeft = imps;
+  if ((MULTI_STAGE ? stage === 3 : !!(LEVEL.goals && LEVEL.goals.opal)) && !hasOpal) goals.opalCollected = true;
+
+  const gt = document.getElementById('goal-text');
+  if (!MULTI_STAGE) {
+    const g = LEVEL.goals || {};
+    const parts = [];
+    const names = ['Teal', 'Amethyst', 'Ruby', 'Amber', 'Emerald'];
+    if (g.collect) g.collect.forEach((item) => parts.push(names[item.gem] + ' ' + Math.min(item.count, collected[item.gem] || 0) + '/' + item.count));
+    if (g.stones) parts.push('Stone ' + stones);
+    if (g.roots) parts.push('Roots ' + roots);
+    if (g.soot) parts.push('Soot ' + soot);
+    if (g.imps) parts.push('Imps ' + imps);
+    if (g.opal) parts.push('Opal ' + (goals.opalCollected ? '✓' : '0/1'));
+    gt.textContent = parts.join(' · ') || 'Clear the goals';
+    document.getElementById('level-label').textContent = 'Level ' + LEVEL.id + ' · ' + LEVEL.name;
+    return;
+  }
+  if (stage === 1) gt.textContent = 'Break ' + stones + ' hard-stone';
+  else if (stage === 2) gt.textContent = 'Amber ' + Math.min(20, goals.amber) + '/20 · Roots ' + roots;
+  else gt.textContent = 'Soot ' + soot + ' · Imps ' + imps + ' · Opal ' + (goals.opalCollected ? '✓' : '0/1');
+
+  document.getElementById('level-label').textContent = 'Level 12 - Stage ' + stage + '/3 ' + STAGE_NAMES[stage];
+}
+
+function updateHUD() {
+  document.getElementById('moves').textContent = moves;
+  document.getElementById('hearts-wrap').textContent = '♥'.repeat(Math.max(0, hearts)) + '♡'.repeat(Math.max(0, 3 - hearts));
+  if (!coinAnim.active) {
+    document.getElementById('coins').textContent = formatCoins(coins);
+  }
+}
+
+function updateBoosterUI() {
+  const map = [['b-pick', 'pickaxe'], ['b-dyn', 'dynamite'], ['b-drill', 'drill']];
+  for (const [id, k] of map) {
+    document.getElementById(id).textContent = boosters[k];
+    const btn = document.querySelector('.boost-btn[data-type="' + k + '"]');
+    if (btn) btn.classList.toggle('empty', boosters[k] <= 0);
+  }
+}
+
+function updateDigMeter() {
+  document.getElementById('dig-fill').style.height = digMeter + '%';
+}
+
+function setPipAction(state, durationMs) {
+  pip.state = state;
+  pip.timer = performance.now() + durationMs;
+  if (state === 'dig') pip.swing = 1;
+  if (state === 'cheer') pip.hop = 1;
+}
+
+// ===================== FX =====================
+function spawnParticles(x, y, gem) {
+  const px = boardX + (x + 0.5) * tile;
+  const py = boardY + boardOffsetY + (y + 0.5) * tile;
+  let col = GOLD;
+  if (gem >= 0) col = GEM_COLORS[gem];
+  else if (gem === -2) col = '#44444C';
+  else if (gem === -3) col = '#8A7562';
+  else if (gem === -4) col = PINK;
+  for (let i = 0; i < 14; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 45 + Math.random() * 145;
+    particles.push({
+      x: px, y: py,
+      vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 35,
+      life: 1, color: col, size: 2.2 + Math.random() * 3.4
+    });
+  }
+}
+
+function spawnBlastRing(x, y, color, maxR) {
+  blastRings.push({
+    x: boardX + (x + 0.5) * tile,
+    y: boardY + boardOffsetY + (y + 0.5) * tile,
+    r: tile * 0.3, maxR, color, life: 1
+  });
+}
+
+function spawnFreedImp(x, y) {
+  freedImps.push({
+    x: boardX + (x + 0.5) * tile,
+    y: boardY + boardOffsetY + (y + 0.5) * tile,
+    vx: (x < 4 ? -1 : 1) * (55 + Math.random() * 35),
+    vy: -170,
+    life: 1.4
+  });
+}
+
+// Single callout slot: a new callout turns the current one into a quickly fading ghost.
+function showCallout(text) {
+  for (const c of callouts) calloutGhosts.push({ text: c.text, scale: c.scale, fade: 1 });
+  callouts.length = 0;
+  calloutGhosts = calloutGhosts.slice(-2);
+  callouts.push({ text, life: 1.25, scale: 0.7 });
+}
+
+// Secondary lane (lower part of the board): +score, SUPER COMBO!, Imp Freed!, Opal Found!
+function primaryLaneY() {
+  const wrapTop = document.getElementById('game-wrap').getBoundingClientRect().top;
+  const goal = document.querySelector('.goal-bar');
+  const goalBottom = goal ? goal.getBoundingClientRect().bottom - wrapTop : 110;
+  const gap = boardY - goalBottom;
+  if (gap >= 30) return goalBottom + gap / 2;
+  return boardY + tile * 0.62;
+}
+function secondaryLaneY() {
+  return boardY + tile * ROWS - tile * 1.15;
+}
+function pushSecondary(text, x) {
+  const big = !/^\+\d/.test(text);
+  for (const f of floatingTexts) secondaryGhosts.push({ text: f.text, x: f.x, y: f.y, big: f.big, fade: 1 });
+  floatingTexts.length = 0;
+  secondaryGhosts = secondaryGhosts.slice(-2);
+  const half = big ? 78 : 34;
+  const px = Math.max(boardX + half, Math.min(boardX + tile * COLS - half, x == null ? boardX + tile * COLS / 2 : x));
+  floatingTexts.push({ text, x: px, y: secondaryLaneY(), life: big ? 1.15 : 0.9, vy: -22, big });
+}
+
+// ===================== LAYOUT & RENDERING =====================
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const wrap = document.getElementById('game-wrap');
+  W = wrap.clientWidth;
+  H = wrap.clientHeight;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const hud = document.querySelector('.hud-top');
+  const topReserve = Math.max(122, Math.ceil(hud.getBoundingClientRect().bottom) + 8);
+  const bottomReserve = 172;
+  const rightReserve = 42;
+  const leftReserve = 12;
+  const availW = W - leftReserve - rightReserve;
+  const availH = H - topReserve - bottomReserve;
+  tile = Math.floor(Math.min(availW / COLS, availH / ROWS));
+  boardX = Math.floor(leftReserve + (availW - tile * COLS) / 2);
+  boardY = Math.floor(topReserve + Math.max(0, (availH - tile * ROWS) * 0.28));
+
+  const meter = document.getElementById('dig-meter');
+  const mLabel = document.getElementById('dig-label');
+  const meterH = Math.max(150, Math.min(tile * ROWS - 12, 300));
+  const meterTop = boardY + Math.floor((tile * ROWS - meterH) / 2);
+  meter.style.top = meterTop + 'px';
+  meter.style.height = meterH + 'px';
+  mLabel.style.top = (meterTop - 15) + 'px';
+
+  layoutPip();
+}
+
+// Pip stands in the open space below the board. When that gap is short, the booster
+// buttons shift right and Pip stands on the left, beside them, down to the footer.
+function layoutPip() {
+  const wrap = document.getElementById('game-wrap');
+  const wrapTop = wrap.getBoundingClientRect().top;
+  const boostersEl = document.querySelector('.boosters');
+  boostersEl.classList.remove('side');
+  boostersEl.classList.remove('compact');
+  const footer = document.querySelector('.footer');
+  const fr = document.createRange();
+  fr.selectNodeContents(footer);
+  const footerTop = fr.getBoundingClientRect().top - wrapTop;
+  const boardBottom = boardY + tile * ROWS;
+  const ar = (im) => (im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 0;
+  const aspect = Math.max(ar(IMG.pipFront) || 0.6, ar(IMG.pipDig) || 1.1, ar(IMG.pipCheer) || 0.75);
+  const bobRoom = 18; // bob +/-3.5 and cheer hop -12
+
+  let boostTop = boostersEl.getBoundingClientRect().top - wrapTop;
+  let gapAvail = (boostTop - 8) - (boardBottom + 8) - bobRoom;
+  // Not quite enough room above the booster bar: shrink the buttons a little before moving them aside.
+  if (gapAvail < 150 && gapAvail + 12 >= 150) {
+    boostersEl.classList.add('compact');
+    boostTop = boostersEl.getBoundingClientRect().top - wrapTop;
+    gapAvail = (boostTop - 8) - (boardBottom + 8) - bobRoom;
+  }
+  let h, feet;
+  if (gapAvail >= 150) {
+    h = Math.min(180, gapAvail);
+    feet = Math.min(boostTop - 11, footerTop - 20);
+  } else {
+    boostersEl.classList.add('side');
+    const btns = [...document.querySelectorAll('.boost-btn')];
+    const btnLeft = Math.min(...btns.map(b => b.getBoundingClientRect().left)) - wrap.getBoundingClientRect().left;
+    const colW = btnLeft - 12;
+    const byWidth = colW / aspect;
+    const byHeight = (footerTop - 6) - (boardBottom + 8) - bobRoom;
+    h = Math.max(56, Math.min(180, byWidth, byHeight));
+    feet = Math.min(footerTop - 20, boardBottom + 8 + bobRoom + h);
+    // keep him vertically centered in the left column if there is spare room
+    const spare = (footerTop - 6) - (boardBottom + 8 + bobRoom + h);
+    if (spare > 0) feet = Math.min(footerTop - 20, boardBottom + 8 + bobRoom + h + spare * 0.55);
+  }
+  pip.h = h;
+  const halfW = h * aspect / 2;
+  pip.x = 6 + halfW;
+  pip.feet = feet - 3;
+  pip.y = pip.feet - h / 2;
+}
+
+function drawBackground(now) {
+  ctx.fillStyle = CAVE;
+  ctx.fillRect(0, 0, W, H);
+
+  if (IMG.bg.complete && IMG.bg.naturalWidth > 0) {
+    const iw = IMG.bg.naturalWidth, ih = IMG.bg.naturalHeight;
+    const sc = Math.max(W / iw, (H + 140) / ih);
+    const dw = iw * sc, dh = ih * sc;
+    const ox = (W - dw) / 2;
+    const scrollMod = (bgScrollY * 0.35) % Math.max(1, dh - H);
+    const oy = -scrollMod;
+    ctx.drawImage(IMG.bg, ox, oy, dw, dh);
+    ctx.fillStyle = 'rgba(10, 18, 32, 0.36)';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  for (const m of dustMotes) {
+    m.x = (m.x + m.vx * 0.016 + W) % W;
+    m.y = (m.y + m.vy * 0.016 + H) % H;
+    const tw = 0.55 + 0.45 * Math.sin(now * 0.002 + m.x);
+    ctx.fillStyle = 'rgba(246, 235, 217, ' + (m.a * tw).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawBoard(now) {
+  const bx = boardX;
+  const by = boardY + boardOffsetY;
+  const bw = tile * COLS;
+  const bh = tile * ROWS;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(46, 196, 196, 0.35)';
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = 'rgba(12, 18, 30, 0.84)';
+  roundRect(bx - 8, by - 8, bw + 16, bh + 16, 14);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(232, 176, 74, 0.55)';
+  ctx.lineWidth = 2;
+  roundRect(bx - 8, by - 8, bw + 16, bh + 16, 14);
+  ctx.stroke();
+  ctx.restore();
+
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      if (board[y][x].hole) continue;
+      const px = bx + x * tile, py = by + y * tile;
+      const g = ctx.createLinearGradient(px, py, px, py + tile);
+      g.addColorStop(0, '#6B472B');
+      g.addColorStop(1, '#472C18');
+      ctx.fillStyle = g;
+      roundRect(px + 2, py + 2, tile - 4, tile - 4, 7);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 230, 190, 0.14)';
+      ctx.lineWidth = 1;
+      roundRect(px + 2.5, py + 2.5, tile - 5, tile - 5, 6.5);
+      ctx.stroke();
+    }
+  }
+
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const c = board[y][x];
+      if (c.hole) continue;
+      const px = bx + c.visualX * tile;
+      const py = by + c.visualY * tile - (c.bounce || 0) * tile * 0.25;
+      if (c.obstacle && c.obstacle !== 'soot') {
+        drawObstacle(bx + x * tile, by + y * tile, c, now);
+      }
+      if (c.gem != null && c.alpha > 0.02) {
+        drawGem(px, py, c.gem, c.special, c.scale, c.alpha, c.pulseFuse, now, x * 13 + y * 7);
+      }
+      if (c.obstacle === 'soot') {
+        drawSootCloud(bx + x * tile, by + y * tile, now, x + y * 3);
+      }
+    }
+  }
+
+  if (selected) {
+    const [sx, sy] = selected;
+    const pulse = 1 + Math.sin(now / 150) * 0.07;
+    const pad = (tile * (pulse - 1)) / 2;
+    ctx.save();
+    ctx.strokeStyle = GOLD;
+    ctx.shadowColor = GOLD;
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 3;
+    roundRect(bx + sx * tile + 1 - pad, by + sy * tile + 1 - pad, tile - 2 + pad * 2, tile - 2 + pad * 2, 8);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (targeting && targeting.x != null && targeting.y != null) {
+    const tx = targeting.x, ty = targeting.y;
+    ctx.save();
+    ctx.fillStyle = 'rgba(46, 196, 196, 0.32)';
+    ctx.strokeStyle = TEAL;
+    ctx.lineWidth = 2.5;
+    if (targeting.type === 'pickaxe') {
+      roundRect(bx + tx * tile + 1, by + ty * tile + 1, tile - 2, tile - 2, 7);
+      ctx.fill(); ctx.stroke();
+    } else if (targeting.type === 'dynamite') {
+      const x0 = Math.max(0, tx - 1), y0 = Math.max(0, ty - 1);
+      const x1 = Math.min(COLS - 1, tx + 1), y1 = Math.min(ROWS - 1, ty + 1);
+      roundRect(bx + x0 * tile + 1, by + y0 * tile + 1, (x1 - x0 + 1) * tile - 2, (y1 - y0 + 1) * tile - 2, 9);
+      ctx.fill(); ctx.stroke();
+    } else if (targeting.type === 'drill') {
+      roundRect(bx + tx * tile + 1, by + 1, tile - 2, tile * ROWS - 2, 8);
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  if (hintPair) {
+    const glow = 0.45 + 0.45 * Math.sin(now / 220);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(46, 196, 196, ' + glow.toFixed(2) + ')';
+    ctx.shadowColor = TEAL;
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 3;
+    for (const [hx, hy] of hintPair) {
+      roundRect(bx + hx * tile + 3, by + hy * tile + 3, tile - 6, tile - 6, 7);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function drawGem(px, py, type, special, scale, alpha, pulseFuse, now, seed) {
+  const cx = px + tile / 2, cy = py + tile / 2;
+  const s = tile * 0.86 * (scale || 1) * (pulseFuse ? (1 + Math.sin(now / 25) * 0.14) : 1);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.globalAlpha = alpha || 1;
+  ctx.shadowColor = GEM_COLORS[type];
+  ctx.shadowBlur = special ? 14 : 7;
+
+  const im = GEM_IMGS[type];
+  if (im && im.complete && im.naturalWidth > 0) {
+    ctx.drawImage(im, -s / 2, -s / 2, s, s);
+  } else {
+    ctx.fillStyle = GEM_COLORS[type];
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+
+  const tw = Math.sin(now * 0.0032 + seed);
+  if (tw > 0.86) {
+    const k = (tw - 0.86) / 0.14;
+    const r = (3.5 + k * 4.5);
+    ctx.strokeStyle = 'rgba(255,255,255,' + (k * 0.95).toFixed(2) + ')';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.18 - r, -s * 0.22); ctx.lineTo(-s * 0.18 + r, -s * 0.22);
+    ctx.moveTo(-s * 0.18, -s * 0.22 - r); ctx.lineTo(-s * 0.18, -s * 0.22 + r);
+    ctx.stroke();
+  }
+
+  if (special) {
+    const wobble = Math.sin(now * 0.006 + seed) * 0.11;
+    const halo = 0.72 + 0.28 * Math.sin(now * 0.008);
+    ctx.strokeStyle = 'rgba(232, 176, 74, ' + halo.toFixed(2) + ')';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, tile * 0.40, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const bim = IMG[special];
+    if (bim && bim.complete && bim.naturalWidth > 0) {
+      ctx.rotate(wobble);
+      const bs = tile * 0.74;
+      ctx.shadowColor = GOLD;
+      ctx.shadowBlur = 10;
+      ctx.drawImage(bim, -bs / 2, -bs / 2, bs, bs);
+    }
+  }
+  ctx.restore();
+}
+
+function drawObstacle(px, py, c, now) {
+  const cx = px + tile / 2, cy = py + tile / 2;
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (c.obstacle === 'stone') {
+    const tileImg = c.hits >= 1 ? IMG.stoneHit : IMG.stone;
+    if (tileImg && tileImg.complete && tileImg.naturalWidth) {
+      ctx.drawImage(tileImg, -tile * 0.46, -tile * 0.46, tile * 0.92, tile * 0.92);
+    }
+  } else if (c.obstacle === 'root') {
+    const tileImg = c.hits >= 1 ? IMG.rootHit : IMG.root;
+    if (tileImg && tileImg.complete && tileImg.naturalWidth) {
+      ctx.drawImage(tileImg, -tile * 0.46, -tile * 0.46, tile * 0.92, tile * 0.92);
+    }
+  } else if (c.obstacle === 'imp') {
+    ctx.fillStyle = 'rgba(22, 22, 28, 0.72)';
+    ctx.beginPath();
+    ctx.arc(0, 2, tile * 0.41, 0, Math.PI * 2);
+    ctx.fill();
+    const bob = Math.sin(now * 0.006 + px) * 1.8;
+    if (IMG.imp.complete && IMG.imp.naturalWidth > 0) {
+      const ih = tile * 0.88;
+      const iw = ih * (IMG.imp.naturalWidth / IMG.imp.naturalHeight);
+      ctx.drawImage(IMG.imp, -iw / 2, -ih / 2 + bob, iw, ih);
+    }
+  } else if (c.obstacle === 'opal') {
+    if (IMG.opalTile && IMG.opalTile.complete && IMG.opalTile.naturalWidth) {
+      const pulse = 1 + Math.sin(now * 0.005) * 0.04;
+      ctx.drawImage(IMG.opalTile, -tile * 0.46 * pulse, -tile * 0.46 * pulse, tile * 0.92 * pulse, tile * 0.92 * pulse);
+    }
+  }
+  ctx.restore();
+}
+
+function drawSootCloud(px, py, now, seed) {
+  const cx = px + tile / 2, cy = py + tile / 2;
+  ctx.save();
+  ctx.translate(cx, cy);
+  if (IMG.sootTile && IMG.sootTile.complete && IMG.sootTile.naturalWidth) {
+    const bob = Math.sin(now * 0.003 + seed) * 0.6;
+    ctx.drawImage(IMG.sootTile, -tile * 0.48, -tile * 0.48 + bob, tile * 0.96, tile * 0.96);
+  }
+  ctx.restore();
+}
+
+// 3D-rendered Pip pocket-watch animation: sprite sheet of 73 frames at 12 fps
+// (every 2nd frame of a 24 fps render). Frame 0 and the last frame are the rest pose,
+// which is also the still pip-front image, so idle and motion match.
+const PIP_SHEET = { frames: 73, cols: 10, fw: 209, fh: 400, fps: 12 };
+
+function pipSheetReady() {
+  const sh = IMG.pipWatchSheet;
+  return sh && sh.complete && sh.naturalWidth > 0;
+}
+
+// Frame of the watch animation to show right now (0 = rest pose).
+function pipWatchFrame(now) {
+  if (!idleWatch.active || !pipSheetReady()) return 0;
+  const t = Math.max(0, (now - idleWatch.start) / 1000);
+  return Math.min(PIP_SHEET.frames - 1, Math.floor(t * PIP_SHEET.fps));
+}
+
+function drawSheetFrame(c, frame, dx, dy, dw, dh) {
+  const sx = (frame % PIP_SHEET.cols) * PIP_SHEET.fw;
+  const sy = Math.floor(frame / PIP_SHEET.cols) * PIP_SHEET.fh;
+  c.drawImage(IMG.pipWatchSheet, sx, sy, PIP_SHEET.fw, PIP_SHEET.fh, dx, dy, dw, dh);
+}
+
+function drawPip(now) {
+  if (pip.state !== 'idle' && now > pip.timer) pip.state = 'idle';
+  const im = pip.state === 'cheer' ? IMG.pipCheer : (pip.state === 'dig' ? IMG.pipDig : IMG.pipFront);
+  if (!im || !im.complete || im.naturalWidth === 0) return;
+
+  const bob = Math.sin(now * 0.0035) * 3.5;
+  const hop = pip.state === 'cheer' ? -Math.abs(Math.sin(now * 0.011)) * 12 : 0;
+  let rot = pip.swing > 0.02 ? Math.sin(pip.swing * Math.PI) * 0.16 : 0;
+  pip.swing *= 0.88;
+
+  const targetH = pip.h || 72;
+  // The sheet frames share the crop of pip-front, so the idle Pip keeps one size.
+  const front = IMG.pipFront;
+  const idleAspect = (front && front.naturalWidth) ? front.naturalWidth / front.naturalHeight : PIP_SHEET.fw / PIP_SHEET.fh;
+
+  ctx.save();
+  ctx.translate(pip.x, (pip.feet != null ? pip.feet : pip.y + targetH / 2) + bob + hop);
+  ctx.rotate(rot);
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+  ctx.shadowBlur = 10;
+  if (pip.state === 'idle' && pipSheetReady()) {
+    const w = targetH * idleAspect;
+    drawSheetFrame(ctx, pipWatchFrame(now), -w / 2, -targetH, w, targetH);
+  } else {
+    const targetW = targetH * (im.naturalWidth / im.naturalHeight);
+    ctx.drawImage(im, -targetW / 2, -targetH, targetW, targetH);
+  }
+  ctx.restore();
+}
+
+// Start screen: draw Pip (rest pose, or the watch animation) into its canvas.
+let startPipDrawn = -1;
+function drawStartPip(now) {
+  const cv = document.getElementById('start-pip-canvas');
+  if (!cv) return;
+  const frame = pipWatchFrame(now);
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const cssW = cv.clientWidth || 126;
+  const wantW = Math.round(cssW * dpr);
+  if (cv.width !== wantW) {
+    cv.width = wantW;
+    cv.height = Math.round(wantW * PIP_SHEET.fh / PIP_SHEET.fw);
+    startPipDrawn = -1;
+  }
+  const key = frame * 10 + (pipSheetReady() ? 1 : 0);
+  if (key === startPipDrawn) return;
+  const c = cv.getContext('2d');
+  c.clearRect(0, 0, cv.width, cv.height);
+  if (pipSheetReady()) {
+    drawSheetFrame(c, frame, 0, 0, cv.width, cv.height);
+  } else if (IMG.pipFront && IMG.pipFront.complete && IMG.pipFront.naturalWidth) {
+    c.drawImage(IMG.pipFront, 0, 0, cv.width, cv.height);
+  } else {
+    return;
+  }
+  startPipDrawn = key;
+}
+
+function drawOpalCelebration(now) {
+  if (!opalCelebration.active) return;
+  const elapsed = (now - opalCelebration.start) / 1000;
+  const rise = easeOutCubic(Math.min(1, elapsed / 0.85));
+  const cx = W / 2;
+  const cy = H * 0.46 - 45 * rise;
+
+  ctx.save();
+  const beamAlpha = Math.min(0.55, elapsed * 0.65);
+  const grad = ctx.createLinearGradient(cx, cy, cx, 0);
+  grad.addColorStop(0, 'rgba(242, 167, 195, ' + beamAlpha.toFixed(3) + ')');
+  grad.addColorStop(0.45, 'rgba(46, 196, 196, ' + (beamAlpha * 0.72).toFixed(3) + ')');
+  grad.addColorStop(1, 'rgba(46, 196, 196, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(cx - 18, cy);
+  ctx.lineTo(cx - W * 0.46, 0);
+  ctx.lineTo(cx + W * 0.46, 0);
+  ctx.lineTo(cx + 18, cy);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(246, 235, 217, ' + (beamAlpha * 0.55).toFixed(3) + ')';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 8]);
+  ctx.beginPath();
+  ctx.arc(cx, cy - 110, 56 + Math.sin(elapsed * 2) * 4, elapsed * 0.5, elapsed * 0.5 + Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy - 110, 88, -elapsed * 0.35, -elapsed * 0.35 + Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const r = 24 + Math.sin(elapsed * 5) * 2.5;
+  ctx.shadowColor = PINK;
+  ctx.shadowBlur = 32;
+  const og = ctx.createRadialGradient(cx - 5, cy - 6, 3, cx, cy, r);
+  og.addColorStop(0, '#FFFFFF');
+  og.addColorStop(0.45, PINK);
+  og.addColorStop(1, TEAL);
+  ctx.fillStyle = og;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawFX(now) {
+  for (const r of blastRings) {
+    r.r += (r.maxR - r.r) * 0.22;
+    r.life -= 0.055;
+    if (r.life > 0) {
+      ctx.save();
+      ctx.globalAlpha = r.life * 0.85;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = 3.5 * r.life;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  blastRings = blastRings.filter(r => r.life > 0);
+
+  for (const p of particles) {
+    p.x += p.vx * 0.016;
+    p.y += p.vy * 0.016;
+    p.vy += 170 * 0.016;
+    p.life -= 0.022;
+    if (p.life > 0) {
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  particles = particles.filter(p => p.life > 0);
+
+  for (const pb of pebbles) {
+    pb.x += pb.vx * 0.016;
+    pb.y += pb.vy * 0.016;
+    pb.vy += 260 * 0.016;
+    pb.rot += pb.vrot * 0.016;
+    pb.life -= 0.016;
+    if (pb.life > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, pb.life * 2);
+      ctx.translate(pb.x, pb.y);
+      ctx.rotate(pb.rot);
+      ctx.fillStyle = pb.color;
+      ctx.fillRect(-pb.size/2, -pb.size/2, pb.size, pb.size * 0.8);
+      ctx.restore();
+    }
+  }
+  pebbles = pebbles.filter(pb => pb.life > 0 && pb.y < H + 30);
+
+  for (const fi of freedImps) {
+    fi.x += fi.vx * 0.016;
+    fi.y += fi.vy * 0.016;
+    fi.vy += 320 * 0.016;
+    fi.life -= 0.016;
+    if (fi.life > 0 && IMG.imp.complete && IMG.imp.naturalWidth > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, fi.life * 1.4);
+      const h = tile * 0.82;
+      const w = h * (IMG.imp.naturalWidth / IMG.imp.naturalHeight);
+      ctx.drawImage(IMG.imp, fi.x - w/2, fi.y - h/2, w, h);
+      ctx.restore();
+    }
+  }
+  freedImps = freedImps.filter(fi => fi.life > 0);
+
+  const drawSecondary = (text, x, y, big, alpha) => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.font = big ? '900 20px system-ui, sans-serif' : '900 17px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#2C1A0E';
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = big ? '#FFE08A' : GOLD;
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  };
+  for (const g of secondaryGhosts) {
+    g.fade -= 0.14;
+    if (g.fade > 0) drawSecondary(g.text, g.x, g.y, g.big, g.fade);
+  }
+  secondaryGhosts = secondaryGhosts.filter(g => g.fade > 0);
+  const secBusy = secondaryGhosts.some(g => g.fade > 0.2);
+  for (const f of floatingTexts) {
+    if (secBusy) continue;
+    f.y += f.vy * 0.016;
+    f.life -= 0.016;
+    if (f.life > 0) drawSecondary(f.text, f.x, f.y, f.big, Math.min(1, f.life * 1.6) * Math.min(1, (f.big ? 1.15 : 0.9) - f.life < 0.08 ? ((f.big ? 1.15 : 0.9) - f.life) / 0.08 : 1));
+  }
+  floatingTexts = floatingTexts.filter(f => f.life > 0);
+
+  const calloutY = primaryLaneY();
+  const drawPrimary = (text, scale, alpha) => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.translate(W / 2, calloutY);
+    ctx.scale(scale, scale);
+    ctx.font = '900 24px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#2C1A0E';
+    ctx.strokeText(text, 0, 0);
+    ctx.fillStyle = PINK;
+    ctx.fillText(text, 0, 0);
+    ctx.restore();
+  };
+  for (const g of calloutGhosts) {
+    g.fade -= 0.15;
+    if (g.fade > 0) drawPrimary(g.text, g.scale, g.fade);
+  }
+  calloutGhosts = calloutGhosts.filter(g => g.fade > 0);
+  const callBusy = calloutGhosts.some(g => g.fade > 0.2);
+  for (const c of callouts) {
+    if (callBusy) continue;
+    c.life -= 0.012;
+    c.scale = Math.min(1.06, c.scale + 0.05);
+    if (c.life > 0) drawPrimary(c.text, c.scale, Math.min(1, c.life * 1.5));
+  }
+  callouts = callouts.filter(c => c.life > 0);
+
+  ctx.globalAlpha = 1;
+  if (flash > 0.01) {
+    ctx.fillStyle = 'rgba(255, 250, 235, ' + flash.toFixed(3) + ')';
+    ctx.fillRect(0, 0, W, H);
+    flash *= 0.80;
+  }
+
+  if (coinAnim.active) {
+    const t = Math.min(1, (now - coinAnim.start) / 1100);
+    const e = easeOutCubic(t);
+    const curAward = Math.round(coinAnim.award * e);
+    const curTotal = Math.round(coinAnim.from + coinAnim.award * e);
+    document.getElementById('coins-award').textContent = '+' + formatCoins(curAward) + ' coins';
+    document.getElementById('coins').textContent = formatCoins(curTotal);
+    const step = Math.floor(t * 14);
+    if (step !== coinAnim.lastTick && step > 0) {
+      coinAnim.lastTick = step;
+      playSfx('coin', 0.95 + t * 0.25, 0.55);
+    }
+    if (t >= 1) {
+      coinAnim.active = false;
+      document.getElementById('coins-award').textContent = '+' + formatCoins(coinAnim.award) + ' coins';
+      document.getElementById('coins').textContent = formatCoins(coinAnim.to);
+    }
+  }
+}
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// ===================== MAIN LOOP =====================
+let lastFrameTs = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = lastFrameTs ? Math.min(0.05, (now - lastFrameTs) / 1000) : 0.016;
+  lastFrameTs = now;
+
+  ctx.save();
+  if (screenShake > 0.35) {
+    ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+    screenShake *= 0.85;
+  } else {
+    screenShake = 0;
+  }
+
+  updateIdleWatch(now);
+  if (!gameStarted) drawStartPip(now);
+
+  drawBackground(now);
+  if (gameStarted) {
+    drawBoard(now);
+    drawPip(now);
+    drawOpalCelebration(now);
+    drawFX(now);
+  }
+  ctx.restore();
+
+  if (gameStarted && !paused && !animating && !transitioning && !cavernBlocked() && !selected && !targeting) {
+    hintTimer += dt;
+    if (hintTimer >= 5) {
+      hintTimer = 0;
+      hintPair = findAnyMovePair();
+    }
+  } else if (animating || selected || targeting) {
+    hintPair = null;
+  }
+}
+
+
+// ===================== IDLE WATCH CHECK =====================
+// After 4s with no input, the 3D Pip reaches down, pulls out a gold pocket watch,
+// looks at it, and tucks it away (sprite sheet animation, ~6.1 s). Repeats after a
+// 3.5-5 s rest. Any input cancels it.
+const idleWatch = {
+  lastInput: performance.now(),
+  active: false,
+  start: 0,
+  nextAt: 0,
+  ticked: false,
+  DUR: Math.round(73 / 12 * 1000) // full length of the 3D watch animation (~6.1 s)
+};
+
+function overlayOpen(id) {
+  const el = document.getElementById(id);
+  return el && !el.classList.contains('hidden');
+}
+
+function idleWatchAllowed() {
+  if (document.hidden) return false;
+  if (overlayOpen('complete-screen') || overlayOpen('out-screen') || overlayOpen('pause-screen')) return false;
+  if (!gameStarted) return overlayOpen('start-screen');
+  if (paused || animating || transitioning || cavernBlocked()) return false;
+  if (pip.state && pip.state !== 'idle') return false;
+  const banner = document.getElementById('stage-banner');
+  if (banner && banner.classList.contains('show')) return false;
+  return true;
+}
+
+function resetIdleWatch() {
+  idleWatch.lastInput = performance.now();
+  idleWatch.active = false;
+  idleWatch.nextAt = 0;
+  idleWatch.ticked = false;
+}
+
+function playWatchTick() {
+  if (!soundOn || muted || !audioCtx) return;
+  const t0 = audioCtx.currentTime;
+  for (let i = 0; i < 2; i++) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(i === 0 ? 1680 : 1420, t0 + i * 0.28);
+    g.gain.setValueAtTime(0.0001, t0 + i * 0.28);
+    g.gain.exponentialRampToValueAtTime(0.045, t0 + i * 0.28 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.28 + 0.07);
+    o.connect(g);
+    g.connect(sfxGain);
+    o.start(t0 + i * 0.28);
+    o.stop(t0 + i * 0.28 + 0.08);
+  }
+}
+
+function updateIdleWatch(now) {
+  if (!idleWatchAllowed()) {
+    if (idleWatch.active) idleWatch.active = false;
+    if (gameStarted && (animating || transitioning || paused || cavernBlocked())) idleWatch.lastInput = now;
+    return;
+  }
+  if (idleWatch.active) {
+    const t = (now - idleWatch.start) / 1000;
+    if (t >= idleWatch.DUR / 1000) {
+      idleWatch.active = false;
+      idleWatch.nextAt = idleWatch.start + idleWatch.DUR + 3500 + Math.random() * 1500;
+      return;
+    }
+    if (!idleWatch.ticked && t > 2.6) {
+      idleWatch.ticked = true;
+      playWatchTick();
+    }
+    return;
+  }
+  const idleFor = now - idleWatch.lastInput;
+  const due = idleWatch.nextAt ? now >= idleWatch.nextAt : idleFor >= 4000;
+  if (due && idleFor >= 4000) {
+    idleWatch.active = true;
+    idleWatch.start = now;
+    idleWatch.ticked = false;
+  }
+}
+
+['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(ev => {
+  window.addEventListener(ev, resetIdleWatch, { passive: true, capture: true });
+});
+
+// ===================== INPUT =====================
+let pointerStart = null;
+
+function eventToCell(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const gx = Math.floor((x - boardX) / tile);
+  const gy = Math.floor((y - (boardY + boardOffsetY)) / tile);
+  return { x, y, gx, gy, inside: gx >= 0 && gy >= 0 && gx < COLS && gy < ROWS };
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (!gameStarted || animating || transitioning || paused || cavernBlocked()) return;
+  initAudio();
+  const pt = eventToCell(e);
+  if (!pt.inside) {
+    selected = null; tapSelected = null; pointerStart = null;
+    return;
+  }
+  if (targeting) {
+    targeting.x = pt.gx; targeting.y = pt.gy;
+    useBooster(targeting.type, pt.gx, pt.gy);
+    return;
+  }
+  if (!isMovable(pt.gx, pt.gy)) return;
+
+  if (tapSelected && (tapSelected[0] !== pt.gx || tapSelected[1] !== pt.gy) &&
+      Math.abs(tapSelected[0] - pt.gx) + Math.abs(tapSelected[1] - pt.gy) === 1) {
+    const [sx, sy] = tapSelected;
+    tapSelected = null; selected = null; pointerStart = null;
+    swap(sx, sy, pt.gx, pt.gy);
+    return;
+  }
+
+  pointerStart = { x: pt.x, y: pt.y, gx: pt.gx, gy: pt.gy };
+  selected = [pt.gx, pt.gy];
+  tapSelected = [pt.gx, pt.gy];
+  playSfx('tink', 1.0, 0.75);
+  hintTimer = 0;
+  hintPair = null;
+});
+
+canvas.addEventListener('pointermove', e => {
+  if (!gameStarted || paused || cavernBlocked()) return;
+  const pt = eventToCell(e);
+  if (targeting && !animating && !transitioning) {
+    if (pt.inside) { targeting.x = pt.gx; targeting.y = pt.gy; }
+    else { targeting.x = null; targeting.y = null; }
+    return;
+  }
+  if (!pointerStart || animating || transitioning) return;
+  const dx = pt.x - pointerStart.x, dy = pt.y - pointerStart.y;
+  if (Math.hypot(dx, dy) > tile * 0.38) {
+    const dirX = Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0;
+    const dirY = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0;
+    const nx = pointerStart.gx + dirX, ny = pointerStart.gy + dirY;
+    const sx = pointerStart.gx, sy = pointerStart.gy;
+    pointerStart = null; selected = null; tapSelected = null;
+    if (nx >= 0 && ny >= 0 && nx < COLS && ny < ROWS && isMovable(nx, ny)) {
+      swap(sx, sy, nx, ny);
+    }
+  }
+});
+
+canvas.addEventListener('pointerup', e => {
+  if (pointerStart && !animating && !transitioning && !paused && !cavernBlocked()) {
+    const pt = eventToCell(e);
+    if (pt.inside && Math.abs(pt.gx - pointerStart.gx) + Math.abs(pt.gy - pointerStart.gy) === 1 && isMovable(pt.gx, pt.gy)) {
+      const sx = pointerStart.gx, sy = pointerStart.gy;
+      pointerStart = null; selected = null; tapSelected = null;
+      swap(sx, sy, pt.gx, pt.gy);
+      return;
+    }
+  }
+  pointerStart = null;
+});
+
+// ===================== UI HANDLERS =====================
+function startFreshLevel() {
+  clearCavernCard();
+  stage = 1;
+  moves = STAGE_MOVES;
+  digMeter = 0;
+  boosters = { pickaxe: 2, dynamite: 1, drill: 1 };
+  goals = { stones: 12, amber: 0, rootsLeft: 0, sootLeft: 0, opalCollected: false, impsLeft: 2 };
+  collected = {};
+  opalCelebration.active = false;
+  coinAnim.active = false;
+  transitioning = false;
+  animating = false;
+  selected = null; tapSelected = null; targeting = null;
+  document.querySelectorAll('.boost-btn').forEach(b => b.classList.remove('targeting'));
+  initBoard(1);
+  updateHUD();
+  updateBoosterUI();
+  updateDigMeter();
+  showIntroCard();
+}
+
+document.getElementById('start-btn').onclick = () => {
+  initAudio();
+  playSfx('tink', 1.1, 0.8);
+  document.getElementById('start-screen').classList.add('hidden');
+  gameStarted = true;
+  startFreshLevel();
+};
+
+document.getElementById('again-btn').onclick = () => {
+  document.getElementById('complete-screen').classList.add('hidden');
+  startFreshLevel();
+};
+
+document.getElementById('buy-moves').onclick = () => {
+  if (coins >= 100) {
+    coins -= 100;
+    moves += 5;
+    playSfx('coin', 1.0, 0.8);
+    updateHUD();
+    document.getElementById('out-screen').classList.add('hidden');
+  }
+};
+
+document.getElementById('retry-btn').onclick = () => {
+  if (hearts > 0) {
+    hearts--;
+    moves = STAGE_MOVES;
+    initBoard(stage);
+    updateHUD();
+    document.getElementById('out-screen').classList.add('hidden');
+  }
+};
+
+document.getElementById('mute-btn').onclick = function () {
+  initAudio();
+  muted = !muted;
+  this.textContent = muted ? '🔇' : '🔊';
+  applyAudioGains();
+};
+
+document.getElementById('pause-btn').onclick = () => {
+  paused = true;
+  document.getElementById('pause-screen').classList.remove('hidden');
+};
+
+document.getElementById('resume-btn').onclick = () => {
+  paused = false;
+  document.getElementById('pause-screen').classList.add('hidden');
+};
+
+document.getElementById('sound-toggle').onclick = function () {
+  soundOn = !soundOn;
+  this.textContent = 'Sound: ' + (soundOn ? 'ON' : 'OFF');
+  applyAudioGains();
+};
+
+document.getElementById('music-toggle').onclick = function () {
+  musicOn = !musicOn;
+  this.textContent = 'Ambience: ' + (musicOn ? 'ON' : 'OFF');
+  if (musicOn && audioCtx && buffers.ambience && !ambSource) startAmbience();
+  applyAudioGains();
+};
+
+document.querySelectorAll('.boost-btn').forEach(btn => {
+  btn.onclick = () => {
+    if (!gameStarted || animating || transitioning || paused || cavernBlocked()) return;
+    initAudio();
+    const type = btn.dataset.type;
+    if (boosters[type] <= 0) return;
+    playSfx('tink', 1.05, 0.7);
+    if (targeting && targeting.type === type) {
+      targeting = null;
+      btn.classList.remove('targeting');
+    } else {
+      targeting = { type, x: null, y: null };
+      selected = null; tapSelected = null;
+      document.querySelectorAll('.boost-btn').forEach(b => b.classList.remove('targeting'));
+      btn.classList.add('targeting');
+    }
+  };
+});
+
+window.addEventListener('resize', resize);
+resize();
+updateHUD();
+updateBoosterUI();
+requestAnimationFrame(loop);
+</script>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  if (params.get('shell') !== '1') return;
+  const KEY = 'downburrow.save.v1';
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (err) { return {}; }
+  }
+  function savePatch(patch) {
+    const next = Object.assign(load(), patch, { updatedAt: Date.now() });
+    localStorage.setItem(KEY, JSON.stringify(next));
+  }
+  function applyShellAudio() {
+    const s = load();
+    const music = typeof s.musicVolume === 'number' ? s.musicVolume : 0.7;
+    const sfx = typeof s.sfxVolume === 'number' ? s.sfxVolume : 0.85;
+    musicOn = music > 0.01;
+    soundOn = sfx > 0.01;
+    if (audioCtx && masterGain && sfxGain && ambGain) {
+      masterGain.gain.setValueAtTime(muted ? 0 : 1, audioCtx.currentTime);
+      sfxGain.gain.setValueAtTime(soundOn ? sfx : 0, audioCtx.currentTime);
+      ambGain.gain.setValueAtTime(musicOn ? Math.max(0.02, music * 0.45) : 0, audioCtx.currentTime);
+    }
+  }
+  const origApply = applyAudioGains;
+  applyAudioGains = function () {
+    origApply();
+    applyShellAudio();
+  };
+  const origStart = startFreshLevel;
+  startFreshLevel = function () {
+    origStart();
+    const s = load();
+    if (s.boosters) {
+      boosters = {
+        pickaxe: Math.max(0, s.boosters.pickaxe | 0),
+        dynamite: Math.max(0, s.boosters.dynamite | 0),
+        drill: Math.max(0, s.boosters.drill | 0)
+      };
+      updateBoosterUI();
+    }
+    savePatch({ checkpoint: 'level' + LEVEL.id, boosters: { pickaxe: boosters.pickaxe, dynamite: boosters.dynamite, drill: boosters.drill } });
+  };
+  const origBoost = updateBoosterUI;
+  updateBoosterUI = function () {
+    origBoost();
+    if (gameStarted) {
+      savePatch({ boosters: { pickaxe: boosters.pickaxe, dynamite: boosters.dynamite, drill: boosters.drill } });
+    }
+  };
+  document.querySelectorAll('a.link').forEach(function (a) {
+    a.href = './';
+    a.textContent = '← Back to Burrowby';
+  });
+  const startScreen = document.getElementById('start-screen');
+  if (startScreen) {
+    const gear = document.createElement('a');
+    gear.className = 'link';
+    gear.href = './?screen=settings';
+    gear.textContent = 'Settings';
+    startScreen.appendChild(gear);
+  }
+  const pauseMap = document.getElementById('pause-map-btn');
+  const pauseSettings = document.getElementById('pause-settings-btn');
+  if (pauseMap) {
+    pauseMap.classList.remove('hidden');
+    pauseMap.onclick = function () { location.href = './'; };
+  }
+  if (pauseSettings) {
+    pauseSettings.classList.remove('hidden');
+    pauseSettings.onclick = function () { location.href = './?screen=settings'; };
+  }
+  const complete = document.getElementById('complete-screen');
+  if (complete) {
+    const back = document.createElement('a');
+    back.className = 'link';
+    back.href = './';
+    back.textContent = 'Back to Burrowby';
+    complete.appendChild(back);
+    let winSaved = false;
+    const obs = new MutationObserver(function () {
+      if (!complete.classList.contains('hidden') && !winSaved) {
+        winSaved = true;
+        const s = load();
+        const cleared = new Set(s.clearedLevels || []);
+        cleared.add(LEVEL.id);
+        const lives = Math.min(5, (s.lives || 0) + 1);
+        const unlockedThrough = Math.max(s.unlockedThrough || 1, Math.min(20, LEVEL.id + 1));
+        savePatch({ clearedLevels: Array.from(cleared), checkpoint: 'map', lives: lives, level12Cleared: LEVEL.id === 12 ? true : s.level12Cleared, unlockedThrough: unlockedThrough, currentLevel: Math.min(20, LEVEL.id + 1) });
+      }
+    });
+    obs.observe(complete, { attributes: true, attributeFilter: ['class'] });
+  }
+  const finaleId = AREA_FINALE[LEVEL.area];
+  const areaClean = (load().clearedLevels || []).includes(finaleId);
+  if (areaClean) {
+    const cleanBg = new Image();
+    cleanBg.src = 'assets/backgrounds/' + (AREA_BG[LEVEL.area] || 'bg-03-headframe') + '-clean.webp';
+    cleanBg.onload = function () { IMG.bg = cleanBg; };
+  }
+  applyShellAudio();
+  const startBtn = document.getElementById('start-btn');
+  if (startBtn) startBtn.click();
+})();
+</script>
 </body>
 </html>

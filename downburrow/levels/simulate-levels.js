@@ -1,5 +1,6 @@
 const LEVELS = require("./levels.js");
 const Rules = require("./rules.js");
+// Win rates use the same swap, match, and goal rules as play.html and the tutorial.
 
 const TRIALS = Number(process.argv[2] || 40);
 const only = process.argv[3] ? Number(process.argv[3]) : null;

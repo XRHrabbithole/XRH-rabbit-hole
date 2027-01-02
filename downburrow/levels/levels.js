@@ -1,4 +1,4 @@
-/* Data for Downburrow levels 1-20. Level 12 is played by the existing demo. */
+/* Data for Downburrow levels 1-20. play.html loads every level, including the Level 12 demo stages. */
 (function (root) {
   const FULL = [
     "########",

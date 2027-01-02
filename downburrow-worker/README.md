@@ -57,6 +57,9 @@ Placeholder prices, in drops:
 | Drill | 1500000 | 1.5 |
 | Dynamite | 2000000 | 2 |
 | Extra life | 500000 | 0.5 |
+| Booster Bundle | sum minus the $1 equivalent | computed |
+
+`bundleDiscountUsd` is 1. Testnet uses placeholder `XRP_USD_RATE=2.5`. Production must fetch a live XRP/USD rate server-side and re-verify the bundle drops when the Xaman payment is created.
 
 ### 5. Game config after deploy
 In `downburrow/config.js`:
