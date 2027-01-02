@@ -157,6 +157,8 @@
       stars: {},
       currentLevel: 1,
       clearedLevels: [],
+      unlockAllLevels: false,
+      pipAdvanceFrom: 0,
       musicVolume: 0.7,
       sfxVolume: 0.85,
       updatedAt: Date.now()
@@ -211,7 +213,10 @@
     if (name === "map") renderMap();
     if (name === "prelevel") renderPrelevel();
     if (name === "account") renderAccount();
-    if (name === "settings") syncSliders();
+    if (name === "settings") {
+      syncSliders();
+      syncReviewChrome();
+    }
   }
 
   function toast(message) {
@@ -975,16 +980,23 @@
   }
 
   function isUnlocked(level) {
-    if (REVIEW) return level >= 1 && level <= 20;
+    if (REVIEW && save.unlockAllLevels) return level >= 1 && level <= 20;
     if (level <= 1) return true;
     return (save.clearedLevels || []).includes(level - 1);
   }
 
   function unlockedThrough() {
-    if (REVIEW) return 20;
     let n = 1;
     while (n < 20 && isUnlocked(n + 1)) n++;
     return n;
+  }
+
+  function currentMapLevel() {
+    const cleared = new Set(save.clearedLevels || []);
+    for (let level = 1; level <= 20; level++) {
+      if (!cleared.has(level)) return level;
+    }
+    return 20;
   }
 
   function syncReviewChrome() {
@@ -992,6 +1004,17 @@
     if (pill) pill.classList.toggle("hidden", !REVIEW);
     const reset = $("reset-review");
     if (reset) reset.classList.toggle("hidden", !REVIEW);
+    const unlockRow = $("unlock-all-row");
+    if (unlockRow) unlockRow.classList.toggle("hidden", !REVIEW);
+    const unlock = $("unlock-all-levels");
+    if (unlock) unlock.checked = !!(REVIEW && save.unlockAllLevels);
+  }
+
+  function setUnlockAllLevels(on) {
+    if (!REVIEW) return;
+    save.unlockAllLevels = !!on;
+    persist();
+    syncReviewChrome();
   }
 
   function resetReviewSave() {
@@ -1061,8 +1084,7 @@
       save.seenSootStep = sootStep;
       persist();
     }
-    const openThrough = unlockedThrough();
-    const current = Math.min(20, Math.max(save.currentLevel || 1, Math.min(openThrough, 20)));
+    const current = currentMapLevel();
     const stage = $("map-stage");
     const nodes = $("map-nodes");
     nodes.innerHTML = "";
@@ -1086,7 +1108,13 @@
       const isCleared = cleared.has(p.level);
       if (isCleared) btn.classList.add("cleared");
       else if (playable) btn.classList.add("playable");
-      else btn.classList.add("locked");
+      else {
+        btn.classList.add("locked");
+        const lock = document.createElement("span");
+        lock.className = "node-lock";
+        lock.setAttribute("aria-hidden", "true");
+        btn.appendChild(lock);
+      }
       btn.setAttribute("aria-label", playable ? "Level " + p.level : "Level " + p.level + " locked");
       btn.addEventListener("click", () => {
         if (!playable) {
@@ -1099,18 +1127,40 @@
         showScreen("prelevel");
       });
       nodes.appendChild(btn);
-      if (p.level === current) {
-        const pip = $("map-pip");
-        pip.style.left = p.x + "%";
-        pip.style.top = (p.y / 140 * 100) + "%";
-      }
     });
+    placeMapPip(pts, current);
     stage.style.minHeight = "160%";
     const marker = nodes.children[current - 1];
     if (marker) {
       const top = marker.offsetTop - $("map-scroll").clientHeight * 0.55;
       $("map-scroll").scrollTop = Math.max(0, top);
     }
+  }
+
+  function placeMapPip(pts, current) {
+    const pip = $("map-pip");
+    const dest = pts[current - 1];
+    if (!pip || !dest) return;
+    pip.dataset.level = String(current);
+    const fromLevel = Number(save.pipAdvanceFrom) || 0;
+    const from = fromLevel >= 1 && fromLevel <= 20 && fromLevel !== current ? pts[fromLevel - 1] : null;
+    pip.classList.remove("walking");
+    if (from) {
+      pip.style.left = from.x + "%";
+      pip.style.top = (from.y / 140 * 100) + "%";
+      save.pipAdvanceFrom = 0;
+      persist();
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          pip.classList.add("walking");
+          pip.style.left = dest.x + "%";
+          pip.style.top = (dest.y / 140 * 100) + "%";
+        });
+      });
+      return;
+    }
+    pip.style.left = dest.x + "%";
+    pip.style.top = (dest.y / 140 * 100) + "%";
   }
 
   function dropsToXrp(drops) {
@@ -1180,6 +1230,10 @@
 
   function renderPrelevel() {
     regenLives();
+    if (!isUnlocked(save.currentLevel || 1)) {
+      showScreen("map");
+      return;
+    }
     const level = currentLevelDef();
     const areaBg = {
       1: "bg-01-mine-mouth",
@@ -1312,6 +1366,12 @@
 
   function startLevel() {
     regenLives();
+    const levelId = save.currentLevel || 1;
+    if (!isUnlocked(levelId)) {
+      toast("Level " + levelId + " is still locked. Clear the path to open more of Burrowby.");
+      showScreen("map");
+      return;
+    }
     if (save.lives <= 0) {
       toast("You need a life to start this level.");
       return;
@@ -1319,7 +1379,6 @@
     save.lives -= 1;
     if (save.lives < MAX_LIVES && !save.lastHeartRegen) save.lastHeartRegen = Date.now();
     if (save.lives === MAX_LIVES - 1) save.lastHeartRegen = Date.now();
-    const levelId = save.currentLevel || 1;
     save.checkpoint = "level" + levelId;
     persist();
     location.href = "play.html?level=" + levelId + "&shell=1" + (REVIEW ? "&review=1" : "");
@@ -1386,6 +1445,11 @@
       else showScreen(previousScreen || "login");
     });
     if ($("reset-review")) $("reset-review").addEventListener("click", resetReviewSave);
+    if ($("unlock-all-levels")) {
+      $("unlock-all-levels").addEventListener("change", () => {
+        setUnlockAllLevels($("unlock-all-levels").checked);
+      });
+    }
     $("open-legal").addEventListener("click", () => showScreen("legal"));
     $("legal-back").addEventListener("click", () => showScreen("settings"));
     $("open-account").addEventListener("click", () => { previousScreen = "settings"; showScreen("account"); });
@@ -1438,6 +1502,7 @@
     if (forced && screens.includes(forced)) {
       if (forced === "story") startStory();
       else if (forced === "tutorial") { showScreen("tutorial"); startTutorial(); }
+      else if (forced === "prelevel" && !isUnlocked(save.currentLevel || 1)) showScreen("map");
       else showScreen(forced);
       return;
     }

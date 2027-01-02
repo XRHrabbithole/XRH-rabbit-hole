@@ -274,6 +274,19 @@ button { cursor: pointer; }
   font-weight: 700;
 }
 input[type="range"] { width: 100%; accent-color: var(--gold); height: 28px; }
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 16px;
+  font-weight: 700;
+}
+.toggle-row input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--gold);
+}
 
 /* Story */
 #screen-story {
@@ -527,6 +540,30 @@ input[type="range"] { width: 100%; accent-color: var(--gold); height: 28px; }
   z-index: 4;
   filter: drop-shadow(0 3px 2px rgba(0,0,0,0.45));
   transform: translate(14px, -86%);
+}
+#map-pip.walking {
+  transition: left 0.7s ease, top 0.7s ease;
+}
+.level-node .node-lock {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  width: 16px;
+  height: 14px;
+  border-radius: 3px;
+  background: #d7c4a4;
+  box-shadow: 0 1px 0 #1a1008;
+}
+.level-node .node-lock::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: -6px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #d7c4a4;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
 }
 .map-hud {
   position: sticky;

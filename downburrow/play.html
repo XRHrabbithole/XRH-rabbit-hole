@@ -2901,6 +2901,20 @@ requestAnimationFrame(loop);
   const REVIEW = params.get('review') === '1';
   const KEY = REVIEW ? 'downburrow.review.v1' : 'downburrow.save.v1';
   const home = REVIEW ? './?review=1' : './';
+  function levelOpen(s, level) {
+    if (REVIEW && s.unlockAllLevels) return level >= 1 && level <= 20;
+    if (level <= 1) return true;
+    return (s.clearedLevels || []).includes(level - 1);
+  }
+  function firstIncomplete(cleared) {
+    const done = new Set(cleared || []);
+    for (let level = 1; level <= 20; level++) if (!done.has(level)) return level;
+    return 20;
+  }
+  if (!levelOpen(load(), LEVEL.id)) {
+    location.replace(home);
+    return;
+  }
   if (REVIEW) {
     const pill = document.createElement('div');
     pill.id = 'review-pill';
@@ -2997,11 +3011,16 @@ requestAnimationFrame(loop);
       if (!complete.classList.contains('hidden') && !winSaved) {
         winSaved = true;
         const s = load();
+        const before = firstIncomplete(s.clearedLevels || []);
         const cleared = new Set(s.clearedLevels || []);
         cleared.add(LEVEL.id);
+        const clearedLevels = Array.from(cleared);
+        const after = firstIncomplete(clearedLevels);
         const lives = Math.min(5, (s.lives || 0) + 1);
         const unlockedThrough = Math.max(s.unlockedThrough || 1, Math.min(20, LEVEL.id + 1));
-        savePatch({ clearedLevels: Array.from(cleared), checkpoint: 'map', lives: lives, level12Cleared: LEVEL.id === 12 ? true : s.level12Cleared, unlockedThrough: unlockedThrough, currentLevel: Math.min(20, LEVEL.id + 1) });
+        const patch = { clearedLevels: clearedLevels, checkpoint: 'map', lives: lives, level12Cleared: LEVEL.id === 12 ? true : s.level12Cleared, unlockedThrough: unlockedThrough, currentLevel: after };
+        if (after !== before) patch.pipAdvanceFrom = before;
+        savePatch(patch);
       }
     });
     obs.observe(complete, { attributes: true, attributeFilter: ['class'] });
