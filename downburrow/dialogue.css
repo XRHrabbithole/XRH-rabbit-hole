@@ -2,6 +2,7 @@
    Sizes follow the 1080x1920 intro spec, scaled by the portrait container width. */
 .db-dialogue-host {
   position: relative;
+  overflow: visible;
 }
 .db-dialogue {
   --u: calc(100cqw / 1080);
@@ -16,6 +17,7 @@
   box-shadow: calc(6 * var(--u)) calc(10 * var(--u)) 0 rgba(10,14,24,.59);
   animation: db-enter .45s ease-in-out both;
   z-index: 8;
+  overflow: visible;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -39,6 +41,7 @@
   font: 700 calc(40 * var(--u)) / calc(54 * var(--u)) "Nimbus Sans", Arial, Helvetica, system-ui, sans-serif;
   white-space: pre-line;
   overflow: hidden;
+  z-index: 1;
 }
 .db-dialogue.inline .db-inner {
   position: relative;
@@ -63,6 +66,7 @@
   background: #E8B04A;
   box-shadow: 0 0 0 calc(2 * var(--u)) #5A3A22;
   pointer-events: none;
+  z-index: 2;
 }
 .db-dialogue .db-rivet.tl { left: calc(17 * var(--u)); top: calc(17 * var(--u)); }
 .db-dialogue .db-rivet.tr { right: calc(17 * var(--u)); top: calc(17 * var(--u)); }
@@ -85,6 +89,8 @@
   border-radius: calc(16 * var(--u));
   color: #F6EBD9;
   font: 700 calc(38 * var(--u)) / 1 P052, "Palatino Linotype", Palatino, "Book Antiqua", serif;
+  z-index: 4;
+  overflow: visible;
 }
 .db-dialogue[data-speaker="baron"] .db-name { background: #5B2E78; }
 .db-dialogue .db-arrow {
@@ -98,6 +104,7 @@
   opacity: 0;
   pointer-events: none;
   filter: drop-shadow(0 0 0 #5A3A22);
+  z-index: 3;
 }
 .db-dialogue .db-arrow.show {
   animation: db-arrow-in .15s ease-out both, db-bob .967s ease-in-out .15s infinite alternate;

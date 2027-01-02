@@ -325,12 +325,14 @@ input[type="range"] { width: 100%; accent-color: var(--gold); height: 28px; }
   position: absolute;
   inset: 0;
   pointer-events: none;
+  overflow: visible;
   z-index: 7;
 }
 #map-dialogue .db-dialogue { pointer-events: auto; }
 
 /* Tutorial */
 #screen-tutorial {
+  overflow: visible;
   background:
     linear-gradient(180deg, rgba(8,16,28,0.28), rgba(8,16,28,0.72)),
     url("assets/backgrounds/bg-04-lantern-lane-clean.webp") center/cover no-repeat;
@@ -345,8 +347,10 @@ input[type="range"] { width: 100%; accent-color: var(--gold); height: 28px; }
 .tut-pip-row {
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 8px;
+  padding-top: 4px;
+  overflow: visible;
 }
 #tutorial-dialogue {
   flex: 1;
@@ -360,6 +364,9 @@ input[type="range"] { width: 100%; accent-color: var(--gold); height: 28px; }
   object-fit: contain;
   object-position: center bottom;
   flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
 }
 #tutorial-board-wrap {
   position: relative;
