@@ -1,5 +1,6 @@
 (function () {
-  const SAVE_KEY = "downburrow.save.v1";
+  const REVIEW = new URLSearchParams(location.search).get("review") === "1";
+  const SAVE_KEY = REVIEW ? "downburrow.review.v1" : "downburrow.save.v1";
   const CONFIG = window.DOWNBURROW_CONFIG || {};
   const MAX_LIVES = 5;
   const LIFE_MS = 20 * 60 * 1000;
@@ -974,14 +975,29 @@
   }
 
   function isUnlocked(level) {
+    if (REVIEW) return level >= 1 && level <= 20;
     if (level <= 1) return true;
     return (save.clearedLevels || []).includes(level - 1);
   }
 
   function unlockedThrough() {
+    if (REVIEW) return 20;
     let n = 1;
     while (n < 20 && isUnlocked(n + 1)) n++;
     return n;
+  }
+
+  function syncReviewChrome() {
+    const pill = $("review-pill");
+    if (pill) pill.classList.toggle("hidden", !REVIEW);
+    const reset = $("reset-review");
+    if (reset) reset.classList.toggle("hidden", !REVIEW);
+  }
+
+  function resetReviewSave() {
+    if (!REVIEW) return;
+    localStorage.removeItem(SAVE_KEY);
+    location.href = "index.html?review=1";
   }
 
   function renderMap() {
@@ -1306,7 +1322,7 @@
     const levelId = save.currentLevel || 1;
     save.checkpoint = "level" + levelId;
     persist();
-    location.href = "play.html?level=" + levelId + "&shell=1";
+    location.href = "play.html?level=" + levelId + "&shell=1" + (REVIEW ? "&review=1" : "");
   }
 
   function syncSliders() {
@@ -1369,6 +1385,7 @@
       if (previousScreen === "login" && save.loggedIn) showScreen(resumeTarget() === "play" ? "play" : resumeTarget());
       else showScreen(previousScreen || "login");
     });
+    if ($("reset-review")) $("reset-review").addEventListener("click", resetReviewSave);
     $("open-legal").addEventListener("click", () => showScreen("legal"));
     $("legal-back").addEventListener("click", () => showScreen("settings"));
     $("open-account").addEventListener("click", () => { previousScreen = "settings"; showScreen("account"); });
@@ -1410,6 +1427,7 @@
 
   function boot() {
     consumeAuthReturn();
+    syncReviewChrome();
     bind();
     startLifeTicker();
     regenLives();

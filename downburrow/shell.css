@@ -27,6 +27,21 @@ html, body {
 }
 button, a, input { font: inherit; }
 button { cursor: pointer; }
+#review-pill {
+  position: absolute;
+  left: 8px;
+  bottom: calc(8px + var(--safe-bottom));
+  z-index: 30;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(232,176,74,0.45);
+  background: rgba(8,16,28,0.72);
+  color: rgba(246,235,217,0.88);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
 #app {
   position: relative;
   width: 100%;

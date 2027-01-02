@@ -2898,7 +2898,16 @@ requestAnimationFrame(loop);
 (function () {
   const params = new URLSearchParams(location.search);
   if (params.get('shell') !== '1') return;
-  const KEY = 'downburrow.save.v1';
+  const REVIEW = params.get('review') === '1';
+  const KEY = REVIEW ? 'downburrow.review.v1' : 'downburrow.save.v1';
+  const home = REVIEW ? './?review=1' : './';
+  if (REVIEW) {
+    const pill = document.createElement('div');
+    pill.id = 'review-pill';
+    pill.textContent = 'Review mode';
+    pill.style.cssText = 'position:fixed;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:8px;z-index:40;padding:3px 8px;border-radius:999px;border:1px solid rgba(232,176,74,0.45);background:rgba(8,16,28,0.72);color:rgba(246,235,217,0.88);font:700 11px/1.2 system-ui,sans-serif;pointer-events:none;';
+    document.body.appendChild(pill);
+  }
   function load() {
     try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (err) { return {}; }
   }
@@ -2945,14 +2954,14 @@ requestAnimationFrame(loop);
     }
   };
   document.querySelectorAll('a.link').forEach(function (a) {
-    a.href = './';
+    a.href = home;
     a.textContent = '← Back to Burrowby';
   });
   const startScreen = document.getElementById('start-screen');
   if (startScreen) {
     const gear = document.createElement('a');
     gear.className = 'link';
-    gear.href = './?screen=settings';
+    gear.href = REVIEW ? './?review=1&screen=settings' : './?screen=settings';
     gear.textContent = 'Settings';
     startScreen.appendChild(gear);
   }
@@ -2960,17 +2969,27 @@ requestAnimationFrame(loop);
   const pauseSettings = document.getElementById('pause-settings-btn');
   if (pauseMap) {
     pauseMap.classList.remove('hidden');
-    pauseMap.onclick = function () { location.href = './'; };
+    pauseMap.onclick = function () { location.href = home; };
   }
   if (pauseSettings) {
     pauseSettings.classList.remove('hidden');
-    pauseSettings.onclick = function () { location.href = './?screen=settings'; };
+    pauseSettings.onclick = function () { location.href = REVIEW ? './?review=1&screen=settings' : './?screen=settings'; };
   }
   const complete = document.getElementById('complete-screen');
   if (complete) {
+    if (REVIEW && LEVEL.id < 20) {
+      const next = document.createElement('a');
+      next.className = 'btn';
+      next.id = 'next-level-btn';
+      next.href = './?review=1&screen=prelevel&level=' + (LEVEL.id + 1);
+      next.textContent = 'Next level';
+      next.style.display = 'inline-flex';
+      next.style.marginTop = '10px';
+      complete.appendChild(next);
+    }
     const back = document.createElement('a');
     back.className = 'link';
-    back.href = './';
+    back.href = home;
     back.textContent = 'Back to Burrowby';
     complete.appendChild(back);
     let winSaved = false;

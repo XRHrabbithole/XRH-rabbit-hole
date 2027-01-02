@@ -19,6 +19,7 @@
 </head>
 <body>
 <div id="app">
+  <div id="review-pill" class="hidden" aria-live="polite">Review mode</div>
   <section class="screen active" id="screen-intro" aria-label="XRH Media intro">
     <canvas id="intro-canvas"></canvas>
     <img id="intro-logo" src="assets/brand/xrh-media-lockup.webp" alt="XRH Media">
@@ -209,6 +210,7 @@
       <div class="stack">
         <button class="btn secondary" id="open-legal" type="button">Legal</button>
         <button class="btn secondary" id="open-account" type="button">Account</button>
+        <button class="btn secondary hidden" id="reset-review" type="button">Reset review</button>
       </div>
     </div>
   </section>
