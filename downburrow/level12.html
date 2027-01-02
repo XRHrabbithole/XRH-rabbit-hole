@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="refresh" content="0; url=play.html?level=12">
+<title>Downburrow Level 12</title>
+<script>
+  const q = new URLSearchParams(location.search);
+  q.set("level", "12");
+  location.replace("play.html?" + q.toString());
+</script>
+</head>
+<body>
+  <p><a href="play.html?level=12">Play Level 12</a></p>
+</body>
+</html>

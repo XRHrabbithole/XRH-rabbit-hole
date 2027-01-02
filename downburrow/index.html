@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Downburrow | XRH Media</title>
+<meta name="description" content="Dig deeper. Find Opalvale. Play Downburrow, the cave-digging match-3 from XRH Media.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F1B2D'/><polygon points='16,3 27,11 27,21 16,29 5,21 5,11' fill='%232EC4C4' stroke='%23E8B04A' stroke-width='2'/></svg>">
+<meta property="og:title" content="Downburrow | XRH Media">
+<meta property="og:description" content="Dig deeper. Find Opalvale.">
+<meta property="og:url" content="https://xrhrabbithole.com/downburrow/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://xrhrabbithole.com/downburrow/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Downburrow | XRH Media">
+<meta name="twitter:image" content="https://xrhrabbithole.com/downburrow/assets/og.jpg">
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="dialogue.css">
+</head>
+<body>
+<div id="app">
+  <div id="review-pill" class="hidden" aria-live="polite">Review mode</div>
+  <section class="screen active" id="screen-intro" aria-label="XRH Media intro">
+    <canvas id="intro-canvas"></canvas>
+    <img id="intro-logo" src="assets/brand/xrh-media-lockup.webp" alt="XRH Media">
+    <div id="intro-skip-hint" class="hidden">Tap to skip</div>
+  </section>
+
+  <section class="screen" id="screen-login" aria-label="Sign in">
+    <button class="icon-btn login-settings" id="login-settings" type="button">Settings</button>
+    <img class="brand-logo" src="assets/logo.png" alt="DOWNBURROW">
+    <div class="login-actions">
+      <button class="btn login-play" id="btn-guest" type="button">Play as Guest</button>
+      <div class="login-providers">
+        <button class="btn secondary" id="btn-apple" type="button" aria-label="Sign in with Apple">Apple</button>
+        <button class="btn secondary" id="btn-google" type="button" aria-label="Sign in with Google">Google</button>
+      </div>
+      <button class="login-soon" id="btn-viva" type="button" disabled>Viva Wallet · coming soon</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-play" aria-label="Play">
+    <div class="topbar">
+      <button class="icon-btn" id="play-settings" type="button">Settings</button>
+      <button class="icon-btn" id="play-account" type="button">Account</button>
+    </div>
+    <img class="brand-logo" src="assets/logo.png" alt="DOWNBURROW">
+    <img class="pip-hero" src="assets/pip-front.webp" alt="Pip the rabbit miner">
+    <div class="tagline">Burrowby is waiting.</div>
+    <div class="stack" style="margin-top:auto">
+      <button class="btn" id="btn-play" type="button">Play</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-story" aria-label="Story intro">
+    <div id="story-stage">
+      <img id="story-poster" alt="" src="assets/intro/downburrow-intro-poster-1280x720.jpg">
+      <video id="story-video" playsinline webkit-playsinline preload="auto" poster="assets/intro/downburrow-intro-poster-1280x720.jpg"></video>
+      <div id="story-skip-row">
+        <button id="skip-btn" type="button">Skip</button>
+      </div>
+      <div class="story-actions">
+        <button class="btn hidden" id="story-next" type="button">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-tutorial" aria-label="Tutorial">
+    <div class="tut-top">
+      <strong>How to dig</strong>
+      <button id="tutorial-skip" class="icon-btn" type="button">Skip</button>
+    </div>
+    <div class="tut-pip-row">
+      <img id="tut-pip" src="assets/pip-front.webp" alt="Pip the rabbit miner">
+      <div id="tutorial-dialogue"></div>
+    </div>
+    <div class="tutorial-meta"><span id="tutorial-step">Step 1 of 6</span><span id="tutorial-goal">Match 3</span></div>
+    <div id="tutorial-board-wrap">
+      <div id="tutorial-board" aria-label="Tutorial board"></div>
+      <div id="tut-hand" hidden aria-hidden="true"></div>
+    </div>
+    <div id="tut-boosters" class="hidden">
+      <button class="tut-boost" data-type="pickaxe" type="button"><img src="assets/booster-pickaxe.png" alt=""><span>Pickaxe</span></button>
+    </div>
+    <div class="stack" style="margin-top:auto">
+      <button class="btn hidden" id="tutorial-next" type="button">Next</button>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-map" aria-label="Burrowby map">
+    <div id="map-scroll">
+      <div id="map-stage">
+        <img id="map-art" src="assets/map-town-clean.webp" alt="Burrowby">
+        <img id="map-clean" src="assets/map-town-clean.webp" alt="" hidden>
+        <img id="map-soot" src="assets/map-soot/map-soot-heavy.webp" alt="Soot over Burrowby">
+        <img id="map-soot-boost" src="assets/map-soot/map-soot-light.webp" alt="" hidden>
+        <img id="map-baron" src="assets/rewards/baron-grubbin-badge.webp" alt="Baron Grubbin" hidden>
+        <img id="map-pip" src="assets/pip-front.webp" alt="Pip">
+        <svg class="map-path" id="map-path" viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="map-nodes"></div>
+      </div>
+    </div>
+    <div class="map-hud">
+      <div class="pill" id="map-lives">Lives 5</div>
+      <div class="pill" id="map-life-timer">Full</div>
+      <button class="icon-btn" id="map-settings" type="button">Settings</button>
+    </div>
+    <div id="map-dialogue"></div>
+  </section>
+
+  <section class="screen" id="screen-prelevel" aria-label="Pre-level">
+    <div class="pre-top">
+      <button class="icon-btn" id="pre-back" type="button">Back</button>
+      <div class="pre-lives" aria-label="Lives">
+        <span class="life-heart" aria-hidden="true">♥</span>
+        <strong id="pre-lives-count">5</strong>
+        <span id="pre-life-timer">Full</span>
+      </div>
+      <button class="icon-btn" id="pre-settings" type="button">Settings</button>
+    </div>
+    <div class="pre-scroll" id="pre-scroll">
+      <div class="level-panel">
+        <div class="level-kicker" id="pre-level-num">Level 1</div>
+        <h1 id="pre-level-name">First Swing</h1>
+        <div class="pre-goals" id="pre-goals"></div>
+        <div class="level-meta">
+          <span id="pre-moves">22 moves</span>
+          <span id="pre-stars"></span>
+        </div>
+        <p class="fine" id="pre-lives-note"></p>
+      </div>
+      <button class="bundle-banner buy-btn" id="bundle-banner" data-item="bundle" type="button">
+        <img class="bundle-art" src="assets/shop-bundle-banner.webp" alt="Pip with a pickaxe, drill, and dynamite in a pile of gems">
+        <span class="bundle-ribbon">SAVE $1</span>
+        <span class="bundle-copy">
+          <span class="bundle-kicker">Featured</span>
+          <strong class="bundle-title">Booster Bundle</strong>
+          <span class="bundle-bits">1 Pickaxe · 1 Drill · 1 Dynamite · 2 Lives</span>
+          <span class="bundle-prices">
+            <s id="bundle-was"></s>
+            <b id="bundle-price"></b>
+          </span>
+          <span class="bundle-cta" id="bundle-cta">Buy bundle</span>
+        </span>
+      </button>
+      <div class="shop-head">
+        <strong>Burrowby Shop</strong>
+        <span>XRPL Testnet · test XRP</span>
+      </div>
+      <div class="shop-grid">
+        <article class="shop-item" data-item="pickaxe">
+          <h2>Pickaxe</h2>
+          <p class="shop-tag">Clears a row</p>
+          <div class="shop-icon"><img src="assets/booster-pickaxe.png" alt=""><span class="qty">x1</span></div>
+          <p class="owned" id="own-pick">Owned 0</p>
+          <button class="price-row buy-btn" data-item="pickaxe" type="button"><img src="assets/gem-crystal.png" alt=""><span id="price-pick"></span></button>
+          <div class="purchased hidden"><span class="check">✓</span> Purchased!</div>
+        </article>
+        <article class="shop-item" data-item="drill">
+          <h2>Drill</h2>
+          <p class="shop-tag">Clears a column</p>
+          <div class="shop-icon"><img src="assets/booster-drill.png" alt=""><span class="qty">x1</span></div>
+          <p class="owned" id="own-drill">Owned 0</p>
+          <button class="price-row buy-btn" data-item="drill" type="button"><img src="assets/gem-crystal.png" alt=""><span id="price-drill"></span></button>
+          <div class="purchased hidden"><span class="check">✓</span> Purchased!</div>
+        </article>
+        <article class="shop-item" data-item="dynamite">
+          <h2>Dynamite</h2>
+          <p class="shop-tag">3x3 blast</p>
+          <div class="shop-icon"><img src="assets/booster-dynamite.png" alt=""><span class="qty">x1</span></div>
+          <p class="owned" id="own-dyn">Owned 0</p>
+          <button class="price-row buy-btn" data-item="dynamite" type="button"><img src="assets/gem-crystal.png" alt=""><span id="price-dyn"></span></button>
+          <div class="purchased hidden"><span class="check">✓</span> Purchased!</div>
+        </article>
+        <article class="shop-item" data-item="life">
+          <h2>Extra Life</h2>
+          <p class="shop-tag">+1 life</p>
+          <div class="shop-icon life-icon"><span aria-hidden="true">♥</span><span class="qty">x1</span></div>
+          <p class="owned" id="own-lives">Lives 5/5</p>
+          <button class="price-row buy-btn" data-item="life" type="button"><img src="assets/gem-crystal.png" alt=""><span id="price-life"></span></button>
+          <div class="purchased hidden"><span class="check">✓</span> Purchased!</div>
+        </article>
+      </div>
+      <p class="fine" id="shop-status"></p>
+      <div id="pay-box" class="hidden">
+        <p class="fine">Scan with Xaman or open the sign request. Items are granted only after the testnet payment is verified.</p>
+        <div id="pay-qr"></div>
+        <a class="btn secondary" id="pay-deeplink" href="#" target="_blank" rel="noopener">Open in Xaman</a>
+      </div>
+    </div>
+    <button class="btn play-pin" id="btn-start-level" type="button">PLAY</button>
+  </section>
+
+  <section class="screen" id="screen-settings" aria-label="Settings">
+    <div class="topbar">
+      <button class="icon-btn" id="settings-back" type="button">Back</button>
+      <strong>Settings</strong>
+      <span></span>
+    </div>
+    <div class="panel">
+      <div class="slider-row">
+        <label for="music-volume">Music <span id="music-volume-val">70%</span></label>
+        <input id="music-volume" type="range" min="0" max="100" value="70">
+      </div>
+      <div class="slider-row">
+        <label for="sfx-volume">Sound effects <span id="sfx-volume-val">85%</span></label>
+        <input id="sfx-volume" type="range" min="0" max="100" value="85">
+      </div>
+      <p class="fine" id="guest-save-note">Guest progress saves on this device. You can upgrade to Apple or Google later without losing it. Account progress saves to the cloud once sign-in is configured.</p>
+      <label class="toggle-row hidden" id="unlock-all-row">
+        <span>Unlock all levels</span>
+        <input id="unlock-all-levels" type="checkbox">
+      </label>
+      <div class="stack">
+        <button class="btn secondary" id="open-legal" type="button">Legal</button>
+        <button class="btn secondary" id="open-account" type="button">Account</button>
+        <button class="btn secondary hidden" id="reset-review" type="button">Reset review</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-legal" aria-label="Legal">
+    <div class="topbar">
+      <button class="icon-btn" id="legal-back" type="button">Back</button>
+      <strong>Legal</strong>
+      <span></span>
+    </div>
+    <div class="panel">
+      <h1>Ownership</h1>
+      <p>The Downburrow software, art, characters, story, and music are owned by XRH Media.</p>
+      <p>© 2027 XRH Media. All rights reserved.</p>
+      <h2>Trademarks</h2>
+      <p>Downburrow, Pip, and related characters are trademarks of XRH Media.</p>
+      <h2>License and terms of use</h2>
+      <p>You may play Downburrow for personal entertainment. You may not copy, reverse engineer, redistribute, or make derivative works from the software, art, characters, story, or music.</p>
+      <h2>Privacy</h2>
+      <p>Privacy policy placeholder. A full privacy policy will be posted here.</p>
+      <h2>Terms</h2>
+      <p>Terms of use placeholder. Full terms will be posted here.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-account" aria-label="Account">
+    <div class="topbar">
+      <button class="icon-btn" id="account-back" type="button">Back</button>
+      <strong>Account</strong>
+      <span></span>
+    </div>
+    <div class="panel">
+      <p id="account-status">Playing as Guest. Progress is saved on this device.</p>
+      <div class="stack">
+        <button class="btn secondary" id="account-apple" type="button">Upgrade with Apple</button>
+        <button class="btn secondary" id="account-google" type="button">Upgrade with Google</button>
+        <button class="btn secondary" id="account-viva" type="button" disabled>Link Viva Wallet, coming soon</button>
+      </div>
+      <p class="fine" style="margin-top:12px">Upgrading keeps the progress already saved on this device.</p>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+</div>
+<audio id="story-audio" preload="auto"></audio>
+<audio id="login-music" loop preload="auto"></audio>
+<script src="config.js"></script>
+<script src="dialogue.js"></script>
+<script src="levels/levels.js"></script>
+<script src="levels/rules.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>
